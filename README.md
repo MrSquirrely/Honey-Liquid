@@ -26,7 +26,7 @@ What you use it for is between you and your scene. Water, obviously. Syrup. Pain
 Open the [Package Manager](https://docs.unity3d.com/Manual/upm-ui.html), click **+**, choose **Add package from git URL** and slip this in:
 
 ```
-https://github.com/MrSquirrely/com.zibra.liquids-free.git#modern-unity
+https://github.com/MrSquirrely/com.zibra.liquids-free.git
 ```
 
 The package id is still `com.zibra.liquids-free`. Only the name on the label changed.
