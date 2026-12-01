@@ -1,11 +1,11 @@
 using UnityEngine;
 
-#if !ENABLE_LEGACY_INPUT_MANAGER && ZIBRA_INPUT_SYSTEM
+#if !ENABLE_LEGACY_INPUT_MANAGER && HONEY_LIQUID_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 #endif
 
-namespace com.zibra.liquid.Samples {
+namespace com.mrsquirrely.honeyliquid.Samples {
     /// <summary>
     /// Keyboard and mouse access for the samples that works with either the legacy Input Manager
     /// or the Input System package, whichever the project has active.
@@ -29,7 +29,7 @@ namespace com.zibra.liquid.Samples {
         public static float GetAxis(string axisName) {
             return Input.GetAxis(axisName);
         }
-#elif ZIBRA_INPUT_SYSTEM
+#elif HONEY_LIQUID_INPUT_SYSTEM
         public static Vector3 MousePosition => Mouse.current is null ? Vector3.zero : (Vector3)Mouse.current.position.ReadValue();
 
         public static bool GetKey(KeyCode key) {

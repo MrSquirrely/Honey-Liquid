@@ -1,6 +1,6 @@
-using com.zibra.liquid.Plugins;
+using com.mrsquirrely.honeyliquid.Plugins;
 
-namespace com.zibra.liquid.Editor
+namespace com.mrsquirrely.honeyliquid.Editor
 {
     /// <summary>
     /// Scene Management Settings scriptable object.
@@ -9,6 +9,6 @@ namespace com.zibra.liquid.Editor
     class LiquidSettings : PackageScriptableSettingsSingleton<LiquidSettings>
     {
         protected override bool IsEditorOnly => true;
-        public override string PackageName => ZibraAIPackage.PackageName;
+        public override string PackageName => HoneyLiquidPackage.PackageName;
     }
 }

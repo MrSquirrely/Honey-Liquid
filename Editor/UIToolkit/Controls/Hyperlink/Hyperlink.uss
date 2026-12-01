@@ -1,6 +1,6 @@
-.zibraai-hyperlink-block,
-.zibraai-hyperlink-block__header,
-.zibraai-hyperlink-block__content {
+.honey-liquid-hyperlink-block,
+.honey-liquid-hyperlink-block__header,
+.honey-liquid-hyperlink-block__content {
     background-color: initial;
     border-width: 0;
     margin: 0;
@@ -9,8 +9,8 @@
     flex-direction: row;
 }
 
-.zibraai-hyperlink-block:hover Label,
-.zibraai-hyperlink-block:hover VisualElement {
+.honey-liquid-hyperlink-block:hover Label,
+.honey-liquid-hyperlink-block:hover VisualElement {
     -unity-background-image-tint-color: cornflowerblue;
     border-color: cornflowerblue;
     color: cornflowerblue;

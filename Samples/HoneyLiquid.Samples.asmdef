@@ -1,0 +1,25 @@
+{
+    "name": "HoneyLiquid.Samples",
+    "references": [
+        "HoneyLiquid",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [
+        "Editor",
+        "WindowsStandalone64"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "1.0.0",
+            "define": "HONEY_LIQUID_INPUT_SYSTEM"
+        }
+    ],
+    "noEngineReferences": false
+}

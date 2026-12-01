@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEditor.UIElements;
 
-namespace com.zibra.liquid.Editor
+namespace com.mrsquirrely.honeyliquid.Editor
 {
     /// <summary>
     ///     Base class for Plugin Settings Window
@@ -21,7 +21,7 @@ namespace com.zibra.liquid.Editor
         protected ScrollView m_TabsContainer;
         protected readonly Dictionary<string, VisualElement> m_Tabs = new Dictionary<string, VisualElement>();
 
-        readonly string m_WindowUIFilesRootPath = $"{ZibraAIPackage.UIToolkitPath}/SettingsWindow";
+        readonly string m_WindowUIFilesRootPath = $"{HoneyLiquidPackage.UIToolkitPath}/SettingsWindow";
         
         void OnEnable()
         {
@@ -29,7 +29,7 @@ namespace com.zibra.liquid.Editor
             UIToolkitEditorUtility.CloneTreeAndApplyStyle(root, $"{m_WindowUIFilesRootPath}/PackageSettingsWindow");
 
             var documentationButton = root.Q<ToolbarButton>("toolbar-button");
-            documentationButton.clicked += () => Application.OpenURL(ZibraAIPackage.ZibraAiWebsiteRootUrl);
+            documentationButton.clicked += () => Application.OpenURL(HoneyLiquidPackage.RepositoryUrl);
             
             m_TabsContainer = root.Q<ScrollView>("tabs-container");
 

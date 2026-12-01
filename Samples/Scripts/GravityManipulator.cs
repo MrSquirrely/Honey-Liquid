@@ -1,16 +1,16 @@
 using UnityEngine;
-using com.zibra.liquid.Solver;
+using com.mrsquirrely.honeyliquid.Solver;
 
-namespace com.zibra.liquid.Samples
+namespace com.mrsquirrely.honeyliquid.Samples
 {
     public class GravityManipulator : MonoBehaviour
     {
-        ZibraLiquid liquid;
+        HoneyLiquid liquid;
 
         // Start is called before the first frame update
         void Start()
         {
-            liquid = GetComponent<ZibraLiquid>();
+            liquid = GetComponent<HoneyLiquid>();
         }
 
         // Update is called once per frame

@@ -1,9 +1,9 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace com.zibra.liquid.Solver
+namespace com.mrsquirrely.honeyliquid.Solver
 {
-    public static class ZibraLiquidBridge
+    public static class HoneyLiquidBridge
     {
         // The native plugin only ships as a 64-bit Windows Direct3D 11 binary
         private const string PluginName = "ZibraFluidNative_x64";

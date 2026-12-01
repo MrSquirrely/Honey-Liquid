@@ -6,7 +6,7 @@ using UnityEditor;
 
 #endif
 
-namespace com.zibra.liquid.Plugins
+namespace com.mrsquirrely.honeyliquid.Plugins
 {
     /// <summary>
     ///     Package Scriptable Settings singleton pattern implementation.

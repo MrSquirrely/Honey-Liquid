@@ -2,15 +2,15 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace com.zibra.liquid.Editor
+namespace com.mrsquirrely.honeyliquid.Editor
 {
     class LiquidSettingsWindow : PackageSettingsWindow<LiquidSettingsWindow>
     {
 	    internal override IPackageInfo GetPackageInfo()
-#if ZIBRA_PLUGIN
+#if HONEY_LIQUID_PLUGIN
 		    => new PluginInfo();
 #else
-            => new ZibraAiPackageInfo(ZibraAIPackage.PackageName);
+            => new HoneyLiquidPackageInfo(HoneyLiquidPackage.PackageName);
 #endif
 
         protected override void OnWindowEnable(VisualElement root)
@@ -19,7 +19,7 @@ namespace com.zibra.liquid.Editor
             AddTab("Info", new AboutTab());
         }
 
-        public static GUIContent WindowTitle => new GUIContent(ZibraAIPackage.DisplayName);
+        public static GUIContent WindowTitle => new GUIContent(HoneyLiquidPackage.DisplayName);
     }
 }
 #endif

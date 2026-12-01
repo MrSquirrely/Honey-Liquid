@@ -2,7 +2,7 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace com.zibra.liquid.Editor
+namespace com.mrsquirrely.honeyliquid.Editor
 {
     /// <summary>
     /// The LoadingSpinner control. let's you place buttons group with the labels or images
@@ -21,7 +21,7 @@ namespace com.zibra.liquid.Editor
         /// <summary>
         /// Loading Spinner control Uss class name
         /// </summary>
-        public const string UssClassName = "zibraai-loading-spinner";
+        public const string UssClassName = "honey-liquid-loading-spinner";
 
         /// <summary>
         /// Creates LoadingSpinner control

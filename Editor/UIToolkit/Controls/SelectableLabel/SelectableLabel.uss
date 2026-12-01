@@ -1,12 +1,12 @@
-.zibraai-selectable-label {
+.honey-liquid-selectable-label {
     margin-top: 1px;
 }
 
-.zibraai-selectable-label > .unity-base-text-field {
+.honey-liquid-selectable-label > .unity-base-text-field {
     margin: 0;
 }
 
-.zibraai-selectable-label__input {
+.honey-liquid-selectable-label__input {
     border-width: 0;
     border-radius: 0;
     padding: 0;

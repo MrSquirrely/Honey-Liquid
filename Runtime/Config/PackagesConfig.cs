@@ -1,4 +1,4 @@
-namespace com.zibra.liquid.Plugins
+namespace com.mrsquirrely.honeyliquid.Plugins
 {
     /// <summary>
     /// Common config values for packages
@@ -8,6 +8,6 @@ namespace com.zibra.liquid.Plugins
         /// <summary>
         /// Package runtime settings location path.
         /// </summary>
-        public const string SettingsPath = "Assets/Plugins/ZibraAi/Settings";
+        public const string SettingsPath = "Assets/Plugins/HoneyLiquid/Settings";
     }
 }

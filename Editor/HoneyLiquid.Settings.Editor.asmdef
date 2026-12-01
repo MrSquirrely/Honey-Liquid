@@ -1,7 +1,7 @@
 {
-    "name": "ZibraAILiquid.Settings.Editor",
+    "name": "HoneyLiquid.Settings.Editor",
     "references": [
-        "ZibraAILiquid"
+        "HoneyLiquid"
     ],
     "includePlatforms": [
         "Editor"

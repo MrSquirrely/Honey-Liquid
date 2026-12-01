@@ -1,7 +1,7 @@
 #if UNITY_2019_4_OR_NEWER
 using UnityEngine.UIElements;
 
-namespace com.zibra.liquid.Editor
+namespace com.mrsquirrely.honeyliquid.Editor
 {
     /// <summary>
     /// A selectable label field.
@@ -23,12 +23,12 @@ namespace com.zibra.liquid.Editor
         /// <summary>
         /// SelectableLabel Uss class name.
         /// </summary>
-        public const string USSClassName = "zibraai-selectable-label";
+        public const string USSClassName = "honey-liquid-selectable-label";
         
         /// <summary>
         /// SelectableLabel input Uss class name.
         /// </summary>
-        public const string InputUSSClassName = "zibraai-selectable-label__input";
+        public const string InputUSSClassName = "honey-liquid-selectable-label__input";
 
         TextField m_TextField;
 

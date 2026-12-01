@@ -2,7 +2,7 @@ using UnityEngine;
 using System;
 using UnityEngine.Serialization;
 
-namespace com.zibra.liquid.Samples
+namespace com.mrsquirrely.honeyliquid.Samples
 {
     public class Mover : MonoBehaviour
     {

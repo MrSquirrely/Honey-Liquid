@@ -1,22 +1,22 @@
-using com.zibra.liquid.Editor.Utilities;
-using com.zibra.liquid.Solver;
-using com.zibra.liquid.SDFObjects;
+using com.mrsquirrely.honeyliquid.Editor.Utilities;
+using com.mrsquirrely.honeyliquid.Solver;
+using com.mrsquirrely.honeyliquid.SDFObjects;
 using System;
 using UnityEditor;
 using UnityEditor.IMGUI.Controls;
 using UnityEngine;
 
-namespace com.zibra.liquid.Editor.Solver
+namespace com.mrsquirrely.honeyliquid.Editor.Solver
 {
-    [CustomEditor(typeof(ZibraLiquid), true)]
-    public class ZibraLiquidEditor : UnityEditor.Editor
+    [CustomEditor(typeof(HoneyLiquid), true)]
+    public class HoneyLiquidEditor : UnityEditor.Editor
     {
-        [MenuItem("GameObject/Zibra/Zibra Liquid", false, 10)]
-        private static void CreateZibraLiquid(MenuCommand menuCommand)
+        [MenuItem("GameObject/Honey Liquid/Honey Liquid", false, 10)]
+        private static void CreateHoneyLiquid(MenuCommand menuCommand)
         {
             // Create a custom game object
-            var go = new GameObject("ZibraLiquid");
-            go.AddComponent<ZibraLiquid>();
+            var go = new GameObject("HoneyLiquid");
+            go.AddComponent<HoneyLiquid>();
             // Ensure it gets reparented if this was a context click (otherwise does nothing)
             GameObjectUtility.SetParentAndAlign(go, menuCommand.context as GameObject);
             // Register the creation in the undo system
@@ -24,7 +24,7 @@ namespace com.zibra.liquid.Editor.Solver
             Selection.activeObject = go;
         }
 
-        [MenuItem("GameObject/Zibra/Analytic SDF Collider", false, 10)]
+        [MenuItem("GameObject/Honey Liquid/Analytic SDF Collider", false, 10)]
         private static void CreateAnalyticSDFCollider(MenuCommand menuCommand)
         {
             // Create a custom game object
@@ -47,7 +47,7 @@ namespace com.zibra.liquid.Editor.Solver
         private static readonly Color containerColor = new Color(1f, 0.8f, 0.4f);
         private static readonly Color emitterColor = new Color(0.4f, 0.4f, 1f);
 
-        private ZibraLiquid ZibraLiquid;
+        private HoneyLiquid HoneyLiquid;
 
         private SerializedProperty SimulationPreset;
         private SerializedProperty TimeStepMax;
@@ -78,7 +78,7 @@ namespace com.zibra.liquid.Editor.Solver
 
         protected void OnEnable()
         {
-            ZibraLiquid = target as ZibraLiquid;
+            HoneyLiquid = target as HoneyLiquid;
 
             SimulationPreset = serializedObject.FindProperty("simulationPreset");
             reflectionProbe = serializedObject.FindProperty("reflectionProbe");
@@ -115,28 +115,28 @@ namespace com.zibra.liquid.Editor.Solver
 
         protected void OnSceneGUI()
         {
-            if (ZibraLiquid == null)
+            if (HoneyLiquid == null)
             {
-                Debug.LogError("ZibraLiquidEditor not attached to ZibraLiquid component.");
+                Debug.LogError("HoneyLiquidEditor not attached to HoneyLiquid component.");
                 return;
             }
 
-            var localToWorld = Matrix4x4.TRS(ZibraLiquid.transform.position, ZibraLiquid.transform.rotation, Vector3.one);
+            var localToWorld = Matrix4x4.TRS(HoneyLiquid.transform.position, HoneyLiquid.transform.rotation, Vector3.one);
 
-            ZibraLiquid.containerPos = ZibraLiquid.transform.position;
-            ZibraLiquid.transform.rotation = Quaternion.identity;
-            ZibraLiquid.transform.localScale = Vector3.one;
+            HoneyLiquid.containerPos = HoneyLiquid.transform.position;
+            HoneyLiquid.transform.rotation = Quaternion.identity;
+            HoneyLiquid.transform.localScale = Vector3.one;
 
             using (new Handles.DrawingScope(containerColor, localToWorld))
             {
                 if (editMode == EditMode.Container)
                 {
-                    ZibraLiquid.useContainerReference = false;
+                    HoneyLiquid.useContainerReference = false;
 
                     Handles.Label(Vector3.zero, "Container Area", containerText);
 
                     boxBoundsHandleContainer.center = Vector3.zero;
-                    boxBoundsHandleContainer.size = ZibraLiquid.containerSize;
+                    boxBoundsHandleContainer.size = HoneyLiquid.containerSize;
 
                     EditorGUI.BeginChangeCheck();
                     var newPos = Handles.PositionHandle(Vector3.zero, Quaternion.identity);
@@ -144,18 +144,18 @@ namespace com.zibra.liquid.Editor.Solver
                     if (EditorGUI.EndChangeCheck())
                     {
                         // record the target object before setting new values so changes can be undone/redone
-                        Undo.RecordObject(ZibraLiquid, "Change Container");
+                        Undo.RecordObject(HoneyLiquid, "Change Container");
 
-                        var startPos = ZibraLiquid.containerPos;
-                        ZibraLiquid.containerPos = newPos;
-                        ZibraLiquid.containerPos += boxBoundsHandleContainer.center - startPos;
-                        ZibraLiquid.containerSize = boxBoundsHandleContainer.size;
-                        EditorUtility.SetDirty(ZibraLiquid);
+                        var startPos = HoneyLiquid.containerPos;
+                        HoneyLiquid.containerPos = newPos;
+                        HoneyLiquid.containerPos += boxBoundsHandleContainer.center - startPos;
+                        HoneyLiquid.containerSize = boxBoundsHandleContainer.size;
+                        EditorUtility.SetDirty(HoneyLiquid);
                     }
                 }
                 else
                 {
-                    Handles.DrawWireCube(Vector3.zero, ZibraLiquid.containerSize);
+                    Handles.DrawWireCube(Vector3.zero, HoneyLiquid.containerSize);
                 }
             }
 
@@ -163,45 +163,45 @@ namespace com.zibra.liquid.Editor.Solver
             {
                 if (editMode == EditMode.Emitter)
                 {
-                    Handles.Label(ZibraLiquid.emitterPos, "Emitter Area", emitterText);
+                    Handles.Label(HoneyLiquid.emitterPos, "Emitter Area", emitterText);
 
-                    boxBoundsHandleEmitter.center = ZibraLiquid.emitterPos;
-                    boxBoundsHandleEmitter.size = ZibraLiquid.emitterSize;
+                    boxBoundsHandleEmitter.center = HoneyLiquid.emitterPos;
+                    boxBoundsHandleEmitter.size = HoneyLiquid.emitterSize;
 
                     EditorGUI.BeginChangeCheck();
-                    var newPos = Handles.PositionHandle(ZibraLiquid.emitterPos, Quaternion.identity);
+                    var newPos = Handles.PositionHandle(HoneyLiquid.emitterPos, Quaternion.identity);
                     boxBoundsHandleEmitter.DrawHandle();
                     
                     if (EditorGUI.EndChangeCheck())
                     {
                         // record the target object before setting new values so changes can be undone/redone
-                        Undo.RecordObject(ZibraLiquid, "Change Emitter");
+                        Undo.RecordObject(HoneyLiquid, "Change Emitter");
 
-                        var startPos = ZibraLiquid.emitterPos;
-                        ZibraLiquid.emitterPos = newPos;
-                        ZibraLiquid.emitterPos += boxBoundsHandleEmitter.center - startPos;
-                        ZibraLiquid.emitterSize = boxBoundsHandleEmitter.size;
-                        EditorUtility.SetDirty(ZibraLiquid);
+                        var startPos = HoneyLiquid.emitterPos;
+                        HoneyLiquid.emitterPos = newPos;
+                        HoneyLiquid.emitterPos += boxBoundsHandleEmitter.center - startPos;
+                        HoneyLiquid.emitterSize = boxBoundsHandleEmitter.size;
+                        EditorUtility.SetDirty(HoneyLiquid);
                     }
                 }
                 else
                 {
-                    Handles.DrawWireCube(ZibraLiquid.emitterPos, ZibraLiquid.emitterSize);
+                    Handles.DrawWireCube(HoneyLiquid.emitterPos, HoneyLiquid.emitterSize);
                 }
             }
         }
 
         public override void OnInspectorGUI()
         {
-            if (ZibraLiquid == null)
+            if (HoneyLiquid == null)
             {
-                Debug.LogError("ZibraLiquidEditor not attached to ZibraLiquid component.");
+                Debug.LogError("HoneyLiquidEditor not attached to HoneyLiquid component.");
                 return;
             }
 
-            ZibraLiquid.transform.position = ZibraLiquid.containerPos;
-            ZibraLiquid.transform.rotation = Quaternion.identity;
-            ZibraLiquid.transform.localScale = Vector3.one;
+            HoneyLiquid.transform.position = HoneyLiquid.containerPos;
+            HoneyLiquid.transform.rotation = Quaternion.identity;
+            HoneyLiquid.transform.localScale = Vector3.one;
 
             serializedObject.Update();
 
@@ -221,22 +221,22 @@ namespace com.zibra.liquid.Editor.Solver
             GUILayout.Space(40);
 
             EditorGUI.BeginChangeCheck();
-            ZibraLiquid.useContainerReference = GUILayout.Toggle(ZibraLiquid.useContainerReference,
+            HoneyLiquid.useContainerReference = GUILayout.Toggle(HoneyLiquid.useContainerReference,
                 "Use Reference Mesh Renderer", GUILayout.Height(30));
 
-            if (EditorGUI.EndChangeCheck() && ZibraLiquid.useContainerReference)
+            if (EditorGUI.EndChangeCheck() && HoneyLiquid.useContainerReference)
             {
                 editMode = EditMode.None;
 
                 SceneView.RepaintAll();
             }
 
-            if (ZibraLiquid.useContainerReference)
+            if (HoneyLiquid.useContainerReference)
             {
-                if (ZibraLiquid.ContainerReference != null)
+                if (HoneyLiquid.ContainerReference != null)
                 {
-                    ZibraLiquid.containerPos = ZibraLiquid.ContainerReference.bounds.center;
-                    ZibraLiquid.containerSize = ZibraLiquid.ContainerReference.bounds.size;
+                    HoneyLiquid.containerPos = HoneyLiquid.ContainerReference.bounds.center;
+                    HoneyLiquid.containerSize = HoneyLiquid.ContainerReference.bounds.size;
 
                     SceneView.RepaintAll();
                 }
@@ -244,7 +244,7 @@ namespace com.zibra.liquid.Editor.Solver
 
             EditorGUILayout.EndHorizontal();
 
-            if (ZibraLiquid.useContainerReference)
+            if (HoneyLiquid.useContainerReference)
             {
                 EditorGUI.BeginChangeCheck();
                 EditorGUILayout.PropertyField(ContainerReference);
@@ -257,10 +257,10 @@ namespace com.zibra.liquid.Editor.Solver
             else
             {
                 EditorGUI.BeginChangeCheck();
-                ZibraLiquid.containerPos =
-                    EditorGUILayout.Vector3Field(new GUIContent("Container Center"), ZibraLiquid.containerPos);
-                ZibraLiquid.containerSize =
-                    EditorGUILayout.Vector3Field(new GUIContent("Container Size"), ZibraLiquid.containerSize);
+                HoneyLiquid.containerPos =
+                    EditorGUILayout.Vector3Field(new GUIContent("Container Center"), HoneyLiquid.containerPos);
+                HoneyLiquid.containerSize =
+                    EditorGUILayout.Vector3Field(new GUIContent("Container Size"), HoneyLiquid.containerSize);
 
                 if (EditorGUI.EndChangeCheck())
                 {
@@ -286,30 +286,30 @@ namespace com.zibra.liquid.Editor.Solver
             EditorGUILayout.EndHorizontal();
 
             EditorGUI.BeginChangeCheck();
-            ZibraLiquid.emitterPos =
-                EditorGUILayout.Vector3Field(new GUIContent("Emitter Center"), ZibraLiquid.emitterPos);
-            ZibraLiquid.emitterSize =
-                EditorGUILayout.Vector3Field(new GUIContent("Emitter Size"), ZibraLiquid.emitterSize);
+            HoneyLiquid.emitterPos =
+                EditorGUILayout.Vector3Field(new GUIContent("Emitter Center"), HoneyLiquid.emitterPos);
+            HoneyLiquid.emitterSize =
+                EditorGUILayout.Vector3Field(new GUIContent("Emitter Size"), HoneyLiquid.emitterSize);
 
             //Get bounding boxes
-            Vector3 containerMin = ZibraLiquid.containerPos - ZibraLiquid.containerSize * 0.5f;
-            Vector3 containerMax = ZibraLiquid.containerPos + ZibraLiquid.containerSize * 0.5f;
+            Vector3 containerMin = HoneyLiquid.containerPos - HoneyLiquid.containerSize * 0.5f;
+            Vector3 containerMax = HoneyLiquid.containerPos + HoneyLiquid.containerSize * 0.5f;
 
-            Vector3 emitterMin = ZibraLiquid.containerPos + ZibraLiquid.emitterPos - ZibraLiquid.emitterSize * 0.5f;
-            Vector3 emitterMax = ZibraLiquid.containerPos + ZibraLiquid.emitterPos + ZibraLiquid.emitterSize * 0.5f;
+            Vector3 emitterMin = HoneyLiquid.containerPos + HoneyLiquid.emitterPos - HoneyLiquid.emitterSize * 0.5f;
+            Vector3 emitterMax = HoneyLiquid.containerPos + HoneyLiquid.emitterPos + HoneyLiquid.emitterSize * 0.5f;
 
             //Clamp emitter to container boundaries
             emitterMin = Vector3.Min(Vector3.Max(emitterMin, containerMin), containerMax);
             emitterMax = Vector3.Min(Vector3.Max(emitterMax, containerMin), containerMax);
 
-            ZibraLiquid.emitterPos = (emitterMin + emitterMax) * 0.5f - ZibraLiquid.containerPos;
-            ZibraLiquid.emitterSize = emitterMax - emitterMin;
+            HoneyLiquid.emitterPos = (emitterMin + emitterMax) * 0.5f - HoneyLiquid.containerPos;
+            HoneyLiquid.emitterSize = emitterMax - emitterMin;
 
             //Negative size not permitted
-            ZibraLiquid.emitterSize = new Vector3(
-                Math.Abs(ZibraLiquid.emitterSize.x),
-                Math.Abs(ZibraLiquid.emitterSize.y),
-                Math.Abs(ZibraLiquid.emitterSize.z)
+            HoneyLiquid.emitterSize = new Vector3(
+                Math.Abs(HoneyLiquid.emitterSize.x),
+                Math.Abs(HoneyLiquid.emitterSize.y),
+                Math.Abs(HoneyLiquid.emitterSize.z)
             );
 
             EditorGUILayout.PropertyField(FluidInitialVelocity);
@@ -324,10 +324,10 @@ namespace com.zibra.liquid.Editor.Solver
 
             EditorGUILayout.PropertyField(sdfColliders, true);
 
-            if (!ZibraLiquidBridge.IsPaidVersion() && ZibraLiquid.sdfColliders.Count > 5)
+            if (!HoneyLiquidBridge.IsPaidVersion() && HoneyLiquid.sdfColliders.Count > 5)
             {
-                Debug.LogWarning("Too many SDF colliders for free version of Zibra Liquids, some colliders will be disabled. Free version limited to 5 SDF colliders.");
-                ZibraLiquid.sdfColliders.RemoveRange(5, ZibraLiquid.sdfColliders.Count - 5);
+                Debug.LogWarning("Too many SDF colliders for Honey Liquid, some colliders will be disabled. It is limited to 5 SDF colliders.");
+                HoneyLiquid.sdfColliders.RemoveRange(5, HoneyLiquid.sdfColliders.Count - 5);
             }
 
             GUIContent btnTxt = new GUIContent("Add Collider");
@@ -350,7 +350,7 @@ namespace com.zibra.liquid.Editor.Solver
                     var serializedProperty = allsdfColliders.GetArrayElementAtIndex(i);
                     var sdfCollider = serializedProperty.objectReferenceValue as SDFCollider;
 
-                    if (sdfCollider != null && ZibraLiquid.sdfColliders.Contains(sdfCollider))
+                    if (sdfCollider != null && HoneyLiquid.sdfColliders.Contains(sdfCollider))
                     {
                         continue;
                     }
@@ -363,11 +363,11 @@ namespace com.zibra.liquid.Editor.Solver
                     EditorGUILayout.PropertyField(serializedProperty, true);
                     EditorGUI.EndDisabledGroup();
 
-                    if (!ZibraLiquidBridge.IsPaidVersion() && ZibraLiquid.sdfColliders.Count < 5)
+                    if (!HoneyLiquidBridge.IsPaidVersion() && HoneyLiquid.sdfColliders.Count < 5)
                     {
                         if (GUILayout.Button("Add", GUILayout.ExpandWidth(false)))
                         {
-                            ZibraLiquid.sdfColliders.Add(sdfCollider);
+                            HoneyLiquid.sdfColliders.Add(sdfCollider);
                         }
                     }
 
@@ -387,23 +387,23 @@ namespace com.zibra.liquid.Editor.Solver
                 EditorGUI.indentLevel--;
             }
 
-            if (!ZibraLiquid.Activated)
+            if (!HoneyLiquid.Activated)
             {
                 GUILayout.Label("Use default simulation preset: ");
                 EditorGUILayout.PropertyField(SimulationPreset);
                 if (GUILayout.Button("Apply Simulation Preset"))
                 {
-                    if (ZibraLiquid.simulationPreset.IsValid())
-                        PresetUtility.ApplyPresetExcludingProperties(ZibraLiquid.simulationPreset, ZibraLiquid,
-                            nameof(ZibraLiquid.simulationPreset), nameof(ZibraLiquid.containerSize),
-                            nameof(ZibraLiquid.containerPos), nameof(ZibraLiquid.emitterSize),
-                            nameof(ZibraLiquid.emitterPos), nameof(ZibraLiquid.useContainerReference),
-                            ZibraLiquid.ContainerReferenceName, nameof(ZibraLiquid.ContainerReference),
-                            nameof(ZibraLiquid.fluidInitialVelocity), nameof(ZibraLiquid.sdfColliders),
-                            ZibraLiquid.AllsdfCollidersName, nameof(ZibraLiquid.reflectionProbe),
-                            nameof(ZibraLiquid.emitterDensity), nameof(ZibraLiquid.cellSize), nameof(ZibraLiquid.gridResolution),
-                            nameof(ZibraLiquid.simTimePerSec), nameof(ZibraLiquid.RunSimulation),
-                            nameof(ZibraLiquid.RunSimulation), nameof(ZibraLiquid.MaxNumParticles));
+                    if (HoneyLiquid.simulationPreset.IsValid())
+                        PresetUtility.ApplyPresetExcludingProperties(HoneyLiquid.simulationPreset, HoneyLiquid,
+                            nameof(HoneyLiquid.simulationPreset), nameof(HoneyLiquid.containerSize),
+                            nameof(HoneyLiquid.containerPos), nameof(HoneyLiquid.emitterSize),
+                            nameof(HoneyLiquid.emitterPos), nameof(HoneyLiquid.useContainerReference),
+                            HoneyLiquid.ContainerReferenceName, nameof(HoneyLiquid.ContainerReference),
+                            nameof(HoneyLiquid.fluidInitialVelocity), nameof(HoneyLiquid.sdfColliders),
+                            HoneyLiquid.AllsdfCollidersName, nameof(HoneyLiquid.reflectionProbe),
+                            nameof(HoneyLiquid.emitterDensity), nameof(HoneyLiquid.cellSize), nameof(HoneyLiquid.gridResolution),
+                            nameof(HoneyLiquid.simTimePerSec), nameof(HoneyLiquid.RunSimulation),
+                            nameof(HoneyLiquid.RunSimulation), nameof(HoneyLiquid.MaxNumParticles));
                     else Debug.LogError("Invalid Preset");
                 }
             }
@@ -413,23 +413,23 @@ namespace com.zibra.liquid.Editor.Solver
             GUILayout.Label("Simulation statistics: ");
             GUILayout.Space(5);
 
-            if (ZibraLiquid.Activated)
+            if (HoneyLiquid.Activated)
             {
-                GUILayout.Label("Current time step: " + ZibraLiquid.timestep);
-                GUILayout.Label("Internal time: " + ZibraLiquid.simulationInternalTime);
-                GUILayout.Label("Simulation frame: " + ZibraLiquid.simulationInternalFrame);
-                GUILayout.Label("Active particles: " + ZibraLiquid.NumParticles);
+                GUILayout.Label("Current time step: " + HoneyLiquid.timestep);
+                GUILayout.Label("Internal time: " + HoneyLiquid.simulationInternalTime);
+                GUILayout.Label("Simulation frame: " + HoneyLiquid.simulationInternalFrame);
+                GUILayout.Label("Active particles: " + HoneyLiquid.NumParticles);
             }
             else
             {
-                var emitterCells = ZibraLiquid.emitterSize / ZibraLiquid.cellSize;
-                var num = (int) (ZibraLiquid.emitterDensity * ZibraLiquid.solverParameters.ParticlesPerCell * emitterCells.x *
+                var emitterCells = HoneyLiquid.emitterSize / HoneyLiquid.cellSize;
+                var num = (int) (HoneyLiquid.emitterDensity * HoneyLiquid.solverParameters.ParticlesPerCell * emitterCells.x *
                                  emitterCells.y * emitterCells.z);
-                num = Math.Min(num, ZibraLiquid.maxParticleNumber);
+                num = Math.Min(num, HoneyLiquid.maxParticleNumber);
                 GUILayout.Label("Emitter particles: " + num);
             }
 
-            var solverRes = Vector3Int.CeilToInt(ZibraLiquid.containerSize / ZibraLiquid.cellSize);
+            var solverRes = Vector3Int.CeilToInt(HoneyLiquid.containerSize / HoneyLiquid.cellSize);
             GUILayout.Label("Solver grid resolution: " + solverRes);
 
             GUILayout.Space(25);
@@ -440,8 +440,8 @@ namespace com.zibra.liquid.Editor.Solver
             EditorGUILayout.PropertyField(MaxParticleNumber);
             EditorGUILayout.PropertyField(IterationsPerFrame);
 
-            if (!ZibraLiquid.Activated) EditorGUILayout.PropertyField(GridResolution);
-            ZibraLiquid.cellSize = Math.Max(ZibraLiquid.containerSize.x, Math.Max(ZibraLiquid.containerSize.y, ZibraLiquid.containerSize.z))/ZibraLiquid.gridResolution;
+            if (!HoneyLiquid.Activated) EditorGUILayout.PropertyField(GridResolution);
+            HoneyLiquid.cellSize = Math.Max(HoneyLiquid.containerSize.x, Math.Max(HoneyLiquid.containerSize.y, HoneyLiquid.containerSize.z))/HoneyLiquid.gridResolution;
             EditorGUILayout.PropertyField(RunSimulation);
 
             EditorGUILayout.PropertyField(SolverParameters);

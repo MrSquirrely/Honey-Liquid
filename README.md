@@ -26,15 +26,26 @@ What you use it for is between you and your scene. Water, obviously. Syrup. Pain
 Open the [Package Manager](https://docs.unity3d.com/Manual/upm-ui.html), click **+**, choose **Add package from git URL** and slip this in:
 
 ```
-https://github.com/MrSquirrely/com.zibra.liquids-free.git
+https://github.com/MrSquirrely/Honey-Liquid.git
 ```
 
-The package id is still `com.zibra.liquids-free`. Only the name on the label changed.
+The package id is `com.mrsquirrely.honey-liquid`.
+
+### Coming from `com.zibra.liquids-free`
+
+Version 2.0.0 renamed everything, so it installs as a new package rather than an update:
+
+1. Remove `com.zibra.liquids-free` from your project and add the URL above.
+2. Change `using com.zibra.liquid...` to `using com.mrsquirrely.honeyliquid...`, and `ZibraLiquid` to `HoneyLiquid`.
+3. Point any assembly definition that referenced `ZibraAILiquid` at `HoneyLiquid` instead.
+4. Package settings now live in `Assets/Plugins/HoneyLiquid/Settings`. Move anything you kept in `Assets/Plugins/ZibraAi/Settings` across.
+
+Components already in your scenes carry over as they are.
 
 ## Getting it flowing
 
-1. `GameObject > Zibra > Zibra Liquid` adds the liquid. Size the container and the emitter in the inspector.
-2. `GameObject > Zibra > Analytic SDF Collider` adds something for it to land on. Add the collider to the liquid's collider list.
+1. `GameObject > Honey Liquid > Honey Liquid` adds the liquid. Size the container and the emitter in the inspector.
+2. `GameObject > Honey Liquid > Analytic SDF Collider` adds something for it to land on. Add the collider to the liquid's collider list.
 3. Pick a preset, or tune thickness, stickiness and shine by hand until it behaves the way you had in mind.
 4. Press Play and watch it go everywhere.
 
@@ -51,6 +62,12 @@ The sample scene uses Built-in Render Pipeline materials, so its scenery shows u
 * It is a simulation, so it makes a mess. Containers exist for a reason.
 * More particles means more liquid and a harder-working GPU. Pace yourself.
 * One free-version limitation carried over from upstream: the liquid pushes on nothing. Objects shape it, but it will not move them. Any chemistry is strictly one-way.
+
+## Support
+
+There isn't any. Honey Liquid is a personal fork, offered as is, and nobody is on call to help when it misbehaves.
+
+If you need real support, go to the official [Zibra Liquid on the Unity Asset Store](https://assetstore.unity.com/packages/tools/physics/zibra-liquid-266451). Please don't take questions about this fork to Zibra AI. They didn't make it.
 
 ## Credits
 

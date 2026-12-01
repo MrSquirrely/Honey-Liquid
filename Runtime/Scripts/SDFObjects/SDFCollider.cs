@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Rendering;
-using com.zibra.liquid.Solver;
+using com.mrsquirrely.honeyliquid.Solver;
 using AOT;
 
-namespace com.zibra.liquid.SDFObjects
+namespace com.mrsquirrely.honeyliquid.SDFObjects
 {
     //SDF Collider template
     [ExecuteInEditMode] // Careful! This makes script execute in edit mode. 
@@ -56,7 +56,7 @@ namespace com.zibra.liquid.SDFObjects
             Substract
         };
 
-#if ZIBRA_LIQUID_PAID_VERSION
+#if HONEY_LIQUID_PAID_VERSION
         public bool forceInteraction;
 #endif
 

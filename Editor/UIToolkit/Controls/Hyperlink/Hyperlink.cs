@@ -2,12 +2,12 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace com.zibra.liquid.Editor
+namespace com.mrsquirrely.honeyliquid.Editor
 {
     [UxmlElement]
     partial class Hyperlink : BindableElement
     {
-        public const string USSClassName = "zibraai-hyperlink-block";
+        public const string USSClassName = "honey-liquid-hyperlink-block";
         public const string HeaderUssClassName = USSClassName + "__header";
         public const string ContentUssClassName = USSClassName + "__content";
 

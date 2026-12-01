@@ -1,8 +1,8 @@
-﻿.zibraai-button-strip {
+﻿.honey-liquid-button-strip {
     flex-direction: row;
 }
 
-.zibraai-button-strip__button {
+.honey-liquid-button-strip__button {
     padding-bottom: 3px;
     padding-left: 4px;
     padding-right: 4px;
@@ -10,15 +10,15 @@
     padding-top: 2px;
 }
 
-.zibraai-button-strip__button--active-dark {
+.honey-liquid-button-strip__button--active-dark {
     color: aqua;
 }
 
-.zibraai-button-strip__button--active-light {
+.honey-liquid-button-strip__button--active-light {
     color: #006f6f;
 }
 
-.zibraai-button-strip__button--left {
+.honey-liquid-button-strip__button--left {
     padding-left: 4px;
     margin-right: 0;
     margin-left: 0;
@@ -27,7 +27,7 @@
     border-right-width: 0;
 }
 
-.zibraai-button-strip__button--mid {
+.honey-liquid-button-strip__button--mid {
     border-radius: 0;
     margin-left: 1px;
     margin-right: 0;
@@ -35,7 +35,7 @@
     border-right-width: 0;
 }
 
-.zibraai-button-strip__button--right {
+.honey-liquid-button-strip__button--right {
     padding-right: 4px;
     margin-left: 1px;
     border-top-left-radius: 0;
@@ -43,7 +43,7 @@
     border-left-width: 0;
 }
 
-.zibraai-button-strip__button-icon {
+.honey-liquid-button-strip__button-icon {
     width: 16px;
     height: 16px;
 }

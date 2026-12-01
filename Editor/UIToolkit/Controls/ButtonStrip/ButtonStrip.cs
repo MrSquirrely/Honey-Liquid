@@ -5,7 +5,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine.UIElements;
 
-namespace com.zibra.liquid.Editor
+namespace com.mrsquirrely.honeyliquid.Editor
 {
     /// <summary>
     /// The button strip component let's you place buttons group with the labels or images.
@@ -18,7 +18,7 @@ namespace com.zibra.liquid.Editor
         /// <summary>
         /// ButtonStrip control Uss class name
         /// </summary>
-        public const string UssClassName = "zibraai-button-strip";
+        public const string UssClassName = "honey-liquid-button-strip";
 
         const string k_ButtonClassName = UssClassName + "__button";
         const string k_ButtonLeftClassName = k_ButtonClassName + "--left";

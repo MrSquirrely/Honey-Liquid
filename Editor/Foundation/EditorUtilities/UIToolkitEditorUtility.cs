@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace com.zibra.liquid.Editor
+namespace com.mrsquirrely.honeyliquid.Editor
 {
     /// <summary>
     /// Editor related UI Toolkit utility methods.
@@ -67,7 +67,7 @@ namespace com.zibra.liquid.Editor
         //TODO: make it internal
         public static void ApplyStyleForInternalControl(VisualElement target, string name)
         {
-            ApplyStyle(target, $"{ZibraAIPackage.UIToolkitControlsPath}/{name}/{name}");
+            ApplyStyle(target, $"{HoneyLiquidPackage.UIToolkitControlsPath}/{name}/{name}");
         }
     }
 }

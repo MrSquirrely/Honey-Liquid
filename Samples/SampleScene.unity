@@ -868,7 +868,7 @@ GameObject:
   - component: {fileID: 836380890}
   - component: {fileID: 836380892}
   m_Layer: 0
-  m_Name: ZibraFluid
+  m_Name: HoneyLiquid
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

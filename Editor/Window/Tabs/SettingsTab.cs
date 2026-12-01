@@ -2,14 +2,14 @@
 using UnityEditor;
 using UnityEngine.UIElements;
 
-namespace com.zibra.liquid.Editor
+namespace com.mrsquirrely.honeyliquid.Editor
 {
     class SettingsTab : BaseTab
     {
         readonly VisualElement m_StackVisualizersRoot;
 
         public SettingsTab()
-            : base($"{ZibraAIPackage.WindowTabsPath}/SettingsTab")
+            : base($"{HoneyLiquidPackage.WindowTabsPath}/SettingsTab")
         {
         }
 

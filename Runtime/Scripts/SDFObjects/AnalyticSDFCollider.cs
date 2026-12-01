@@ -2,14 +2,14 @@ using System;
 using UnityEngine;
 using UnityEngine.Rendering;
 using System.Runtime.InteropServices;
-using com.zibra.liquid.Solver;
+using com.mrsquirrely.honeyliquid.Solver;
 
-namespace com.zibra.liquid.SDFObjects
+namespace com.mrsquirrely.honeyliquid.SDFObjects
 {
     /// <summary>
-    /// An analytical ZibraFluid SDF collider
+    /// An analytical HoneyLiquid SDF collider
     /// </summary>
-    [AddComponentMenu("Zibra/Analytic SDF Collider")]
+    [AddComponentMenu("Honey Liquid/Analytic SDF Collider")]
     public class AnalyticSDFCollider : SDFCollider
     {
         /// <summary>
@@ -36,7 +36,7 @@ namespace com.zibra.liquid.SDFObjects
             if (isInitialized.Contains(InstanceID)) return;
 
             ColliderIndex = AllColliders.IndexOf(this);
-            ZibraLiquidBridge.RegisterAnalyticCollider(InstanceID, ColliderIndex);
+            HoneyLiquidBridge.RegisterAnalyticCollider(InstanceID, ColliderIndex);
             isInitialized.Add(InstanceID);
         }
 
@@ -66,7 +66,7 @@ namespace com.zibra.liquid.SDFObjects
             colliderParams.colliderIndex = ColliderIndex;
 
             Marshal.StructureToPtr(colliderParams, NativeDataPtr, true);
-            SolverCommandBuffer.IssuePluginEventAndData(ZibraLiquidBridge.RunSDFShaderWithDataPtr(), ZibraLiquidBridge.EventAndInstanceID(7, InstanceID), NativeDataPtr);
+            SolverCommandBuffer.IssuePluginEventAndData(HoneyLiquidBridge.RunSDFShaderWithDataPtr(), HoneyLiquidBridge.EventAndInstanceID(7, InstanceID), NativeDataPtr);
         }
 
         /// <summary>

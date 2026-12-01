@@ -1,7 +1,7 @@
 {
-  "name": "com.zibra.liquids-free",
+  "name": "com.mrsquirrely.honey-liquid",
   "displayName": "Honey Liquid",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "unity": "6000.6",
   "keywords": [
     "liquid",
@@ -15,18 +15,16 @@
   ],
   "license": "MIT",
   "author": {
-    "name": "Zibra AI",
-    "email": "ceo@zibra.ai",
-    "url": "https://zibra.ai/"
+    "name": "MrSquirrely",
+    "url": "https://github.com/MrSquirrely"
   },
-  "homepage": "https://zibra.ai/",
+  "homepage": "https://github.com/MrSquirrely/Honey-Liquid",
   "bugs": {
-    "url": "https://github.com/ZibraAI/com.zibra.liquids-free/issues",
-    "email": "support@zibraai.com"
+    "url": "https://github.com/MrSquirrely/Honey-Liquid/issues"
   },
   "repository": {
     "type": "git",
-    "url": "ssh://git@github.com:ZibraAI/com.zibra.liquids-free.git"
+    "url": "https://github.com/MrSquirrely/Honey-Liquid.git"
   },
-  "description": "Real-time liquid simulation plugin (GPU), powered by AI. New game mechanics & gameplay, graphics refining, game performance improvement. Ease of use."
+  "description": "Thick, glossy, real-time GPU liquid for Unity. A fork of Zibra Liquids Free by Zibra AI, updated for modern Unity."
 }

@@ -4,15 +4,15 @@ using UnityEngine;
 using UnityEngine.Rendering.HighDefinition;
 using UnityEngine.Rendering;
 using UnityEngine.Experimental.Rendering;
-using com.zibra.liquid.Solver;
+using com.mrsquirrely.honeyliquid.Solver;
 
-namespace com.zibra.liquid
+namespace com.mrsquirrely.honeyliquid
 {
     public class FluidHDRPRenderComponent : CustomPassVolume
     {
         public class FluidHDRPRender : CustomPass
         {
-            public ZibraLiquid liquid;
+            public HoneyLiquid liquid;
             RTHandle Depth;
 
             protected override void Setup(ScriptableRenderContext renderContext, CommandBuffer cmd)

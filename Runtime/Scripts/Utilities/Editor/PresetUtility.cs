@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEditor;
 using UnityEditor.Presets;
 
-namespace com.zibra.liquid.Editor.Utilities
+namespace com.mrsquirrely.honeyliquid.Editor.Utilities
 {
     public static class PresetUtility
     {

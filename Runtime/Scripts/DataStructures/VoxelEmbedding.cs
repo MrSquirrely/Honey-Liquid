@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 
-namespace com.zibra.liquid.DataStructures
+namespace com.mrsquirrely.honeyliquid.DataStructures
 {
     [Serializable]
     public struct VoxelEmbedding

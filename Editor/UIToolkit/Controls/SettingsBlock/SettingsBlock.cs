@@ -1,7 +1,7 @@
 ﻿#if UNITY_2019_4_OR_NEWER
 using UnityEngine.UIElements;
 
-namespace com.zibra.liquid.Editor
+namespace com.mrsquirrely.honeyliquid.Editor
 {
     /// <summary>
     /// The layout control that created a block with bold settings title and 10px intended content.
@@ -12,7 +12,7 @@ namespace com.zibra.liquid.Editor
         /// <summary>
         /// Control Uss class name.
         /// </summary>
-        public const string USSClassName = "zibraai-settings-block";
+        public const string USSClassName = "honey-liquid-settings-block";
         
         /// <summary>
         /// Header Uss class name.

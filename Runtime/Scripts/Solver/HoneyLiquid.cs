@@ -4,9 +4,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using UnityEngine.Rendering;
-using com.zibra.liquid.SDFObjects;
-using com.zibra.liquid.DataStructures;
-using com.zibra.liquid.Utilities;
+using com.mrsquirrely.honeyliquid.SDFObjects;
+using com.mrsquirrely.honeyliquid.DataStructures;
+using com.mrsquirrely.honeyliquid.Utilities;
 #if UNITY_PIPELINE_HDRP
 using UnityEngine.Rendering.HighDefinition;
 #endif
@@ -16,20 +16,20 @@ using UnityEditor.Presets;
 using AOT;
 
 
-#if !ZIBRA_LIQUID_PAID_VERSION && !ZIBRA_LIQUID_FREE_VERSION
+#if !HONEY_LIQUID_PAID_VERSION && !HONEY_LIQUID_FREE_VERSION
 #error Missing plugin version definition
 #endif
 
-namespace com.zibra.liquid.Solver
+namespace com.mrsquirrely.honeyliquid.Solver
 {
     /// <summary>
-    /// Main ZibraFluid solver component
+    /// Main HoneyLiquid solver component
     /// </summary>
-    [AddComponentMenu("Zibra/Zibra Liquid")]
+    [AddComponentMenu("Honey Liquid/Honey Liquid")]
     [ExecuteInEditMode] // Careful! This makes script execute in edit mode. 
     // Use "EditorApplication.isPlaying" for play mode only check. 
     // Encase this check and "using UnityEditor" in "#if UNITY_EDITOR" preprocessor directive to prevent build errors
-    public class ZibraLiquid : MonoBehaviour
+    public class HoneyLiquid : MonoBehaviour
     {
         private static readonly int ReflProbe = Shader.PropertyToID("_ReflProbe");
         private static readonly int ReflProbeHDR = Shader.PropertyToID("_ReflProbe_HDR");
@@ -50,9 +50,9 @@ namespace com.zibra.liquid.Solver
         private static readonly int Diameter = Shader.PropertyToID("diameter");
 
         /// <summary>
-        /// A list of all instances of the ZibraFluid solver
+        /// A list of all instances of the HoneyLiquid solver
         /// </summary>
-        public static List<ZibraLiquid> AllFluids = new List<ZibraLiquid>();
+        public static List<HoneyLiquid> AllFluids = new List<HoneyLiquid>();
 
         private const int MPM_THREADS = 256;
 
@@ -378,7 +378,7 @@ namespace com.zibra.liquid.Solver
                 {
                     hdrpRenderer = gameObject.AddComponent<FluidHDRPRenderComponent>();
                     hdrpRenderer.fluidPass = hdrpRenderer.AddPassOfType(typeof(FluidHDRPRenderComponent.FluidHDRPRender)) as FluidHDRPRenderComponent.FluidHDRPRender;
-                    hdrpRenderer.fluidPass.name = "ZibraLiquidRenderer";
+                    hdrpRenderer.fluidPass.name = "HoneyLiquidRenderer";
                     hdrpRenderer.injectionPoint = CustomPassInjectionPoint.BeforePostProcess;
                     hdrpRenderer.fluidPass.liquid = this;
                 }
@@ -388,13 +388,13 @@ namespace com.zibra.liquid.Solver
 
         protected void OnEnable()
         {
-#if ZIBRA_LIQUID_PAID_VERSION
-            if (!ZibraLiquidBridge.IsPaidVersion())
+#if HONEY_LIQUID_PAID_VERSION
+            if (!HoneyLiquidBridge.IsPaidVersion())
             {
                 Debug.LogError("Free version of native plugin used with paid version of C# plugin. This should never happen.");
             }
 #else
-            if (ZibraLiquidBridge.IsPaidVersion())
+            if (HoneyLiquidBridge.IsPaidVersion())
             {
                 Debug.LogError("Paid version of native plugin used with free version of C# plugin. This should never happen.");
             }
@@ -410,7 +410,7 @@ namespace com.zibra.liquid.Solver
             // Handing another graphics API's resources to the native plugin crashes it
             if (SystemInfo.graphicsDeviceType != GraphicsDeviceType.Direct3D11)
             {
-                Debug.LogError($"Zibra Liquid only supports Direct3D 11, but the active graphics API is {SystemInfo.graphicsDeviceType}. "
+                Debug.LogError($"Honey Liquid only supports Direct3D 11, but the active graphics API is {SystemInfo.graphicsDeviceType}. "
                     + "Put Direct3D11 first in Project Settings > Player > Graphics APIs for Windows.");
                 return;
             }
@@ -418,7 +418,7 @@ namespace com.zibra.liquid.Solver
             Init();
 
             // DO NOT USE AllFluids.Contains(this)
-            // ZibraLiquid::Equals is overriden and don't have correct implementation
+            // HoneyLiquid::Equals is overriden and don't have correct implementation
             // So AllFluids.Contains(this) can give you false positive
             AllFluids?.Add(this);
 
@@ -462,7 +462,7 @@ namespace com.zibra.liquid.Solver
             //Create render command buffer
             renderCommandBuffer = new CommandBuffer
             {
-                name = "ZibraLiquid.Render"
+                name = "HoneyLiquid.Render"
             };
 
             particlesInitValuesParams.InitMass = particleMass;
@@ -473,11 +473,11 @@ namespace com.zibra.liquid.Solver
 
             GCHandle gcparamBuffer = GCHandle.Alloc(particlesInitValuesParams, GCHandleType.Pinned);
 
-            ZibraLiquidBridge.RegisterParticlesBuffers(CurrentInstanceID, gcparamBuffer.AddrOfPinnedObject(),
+            HoneyLiquidBridge.RegisterParticlesBuffers(CurrentInstanceID, gcparamBuffer.AddrOfPinnedObject(),
                 PositionMass.GetNativeBufferPtr(), Affine[0].GetNativeBufferPtr(), Affine[1].GetNativeBufferPtr(),
                 drawableGrid.GetNativeBufferPtr(), PositionRadius.GetNativeBufferPtr());
             gcparamBuffer.Free();
-            renderCommandBuffer.IssuePluginEvent(ZibraLiquidBridge.GetRenderEventFunc(), ZibraLiquidBridge.EventAndInstanceID(1, CurrentInstanceID));
+            renderCommandBuffer.IssuePluginEvent(HoneyLiquidBridge.GetRenderEventFunc(), HoneyLiquidBridge.EventAndInstanceID(1, CurrentInstanceID));
 
             Graphics.ExecuteCommandBuffer(renderCommandBuffer);
         }
@@ -510,7 +510,7 @@ namespace com.zibra.liquid.Solver
             nodeParticlePairs = new ComputeBuffer(NumParticlesRounded, 2 * sizeof(int));
 
 
-#if ZIBRA_LIQUID_PAID_VERSION
+#if HONEY_LIQUID_PAID_VERSION
             int id = 0;
             foreach (var collider in sdfColliders)
             {
@@ -527,7 +527,7 @@ namespace com.zibra.liquid.Solver
 
             solverCommandBuffer = new CommandBuffer
             {
-                name = "ZibraLiquid.Solver"
+                name = "HoneyLiquid.Solver"
             };
 
             fluidParametersParams = new FluidParameters();
@@ -536,7 +536,7 @@ namespace com.zibra.liquid.Solver
 
             var gcparamBuffer = GCHandle.Alloc(fluidParametersParams, GCHandleType.Pinned);
 
-            ZibraLiquidBridge.RegisterSolverBuffers(CurrentInstanceID, gcparamBuffer.AddrOfPinnedObject(),
+            HoneyLiquidBridge.RegisterSolverBuffers(CurrentInstanceID, gcparamBuffer.AddrOfPinnedObject(),
                 positionMassCopy.GetNativeBufferPtr(), ParticleDensity.GetNativeBufferPtr(),
                 GridData.GetNativeBufferPtr(), IndexGrid.GetNativeBufferPtr(), GridBlur0.GetNativeBufferPtr(),
                 gridBlur1.GetNativeBufferPtr(), GridNormal.GetNativeBufferPtr(),
@@ -544,23 +544,23 @@ namespace com.zibra.liquid.Solver
                 nodeParticlePairs.GetNativeBufferPtr(), GridID.GetNativeBufferPtr());
             gcparamBuffer.Free();
 
-#if ZIBRA_LIQUID_PAID_VERSION
+#if HONEY_LIQUID_PAID_VERSION
             if (sdfColliders.Count > 0)
             {
                 forceTorque = new ComputeBuffer(6 * sdfColliders.Count, sizeof(int));
                 objPositions = new ComputeBuffer(sdfColliders.Count, 4 * sizeof(float));
 
-                ZibraLiquidBridge.RegisterCollidersBuffers(CurrentInstanceID, forceTorque.GetNativeBufferPtr(), objPositions.GetNativeBufferPtr());
+                HoneyLiquidBridge.RegisterCollidersBuffers(CurrentInstanceID, forceTorque.GetNativeBufferPtr(), objPositions.GetNativeBufferPtr());
             }
 
-            solverCommandBuffer.IssuePluginEvent(ZibraLiquidBridge.GetRenderEventFunc(), ZibraLiquidBridge.EventAndInstanceID(2, CurrentInstanceID));
+            solverCommandBuffer.IssuePluginEvent(HoneyLiquidBridge.GetRenderEventFunc(), HoneyLiquidBridge.EventAndInstanceID(2, CurrentInstanceID));
 #endif
 
             Graphics.ExecuteCommandBuffer(solverCommandBuffer);
         }
 
         /// <summary>
-        /// Initializes a new instance of ZibraFluid
+        /// Initializes a new instance of HoneyLiquid
         /// </summary>
         public void Init()
         {
@@ -576,19 +576,19 @@ namespace com.zibra.liquid.Solver
                 Vector3 container = containerPos - containerSize * 0.5f;
                 Vector3 newpos = (emitterPos + containerSize * 0.5f) / cellSize;
 
-                CurrentInstanceID = ZibraLiquidBridge.CreateFluidInstance();
+                CurrentInstanceID = HoneyLiquidBridge.CreateFluidInstance();
 
                 InitializeParticles(maxParticleNumber, newpos, fluidInitialVelocity, emitterSize / cellSize, cellSize,
                     solverParameters.ParticlesPerCell * emitterDensity);
                 InitializeSolver(Camera.main, solverParameters, cellSize);
-                ZibraLiquidBridge.SetCollidersCount(CurrentInstanceID, FindObjectsByType<SDFCollider>().Length);
+                HoneyLiquidBridge.SetCollidersCount(CurrentInstanceID, FindObjectsByType<SDFCollider>().Length);
 
                 Activated = true;
             }
             catch
             {
                 wasError = true;
-                Debug.LogError("Fatal error, Zibra Liquid not initialized");
+                Debug.LogError("Fatal error, Honey Liquid not initialized");
                 Activated = false;
                 throw;
             }
@@ -688,14 +688,14 @@ namespace com.zibra.liquid.Solver
                 //update parameters
                 UpdateCamera(cam);
                 //set initial parameters in the native plugin
-                ZibraLiquidBridge.SetCameraParameters(CurrentInstanceID, camNativeParams[cam]);
+                HoneyLiquidBridge.SetCameraParameters(CurrentInstanceID, camNativeParams[cam]);
             }
 
             renderParams.blurRadius = mpmMaterialParameters.BlurRadius;
             renderParams.bilateralWeight = mpmMaterialParameters.BilateralWeight;
 
             GCHandle gcparamBuffer = GCHandle.Alloc(renderParams, GCHandleType.Pinned);
-            ZibraLiquidBridge.SetRenderParameters(CurrentInstanceID, gcparamBuffer.AddrOfPinnedObject());
+            HoneyLiquidBridge.SetRenderParameters(CurrentInstanceID, gcparamBuffer.AddrOfPinnedObject());
             gcparamBuffer.Free();
         }
 
@@ -707,7 +707,7 @@ namespace com.zibra.liquid.Solver
         {
             cmdBuffer.SetRenderTarget(color0);
             cmdBuffer.ClearRenderTarget(true, true, Color.clear);
-            cmdBuffer.IssuePluginEvent(ZibraLiquidBridge.GetRenderEventFunc(), ZibraLiquidBridge.EventAndInstanceID(4, CurrentInstanceID));
+            cmdBuffer.IssuePluginEvent(HoneyLiquidBridge.GetRenderEventFunc(), HoneyLiquidBridge.EventAndInstanceID(4, CurrentInstanceID));
         }
 
         /// <summary>
@@ -759,7 +759,7 @@ namespace com.zibra.liquid.Solver
                 cam.depthTextureMode = DepthTextureMode.Depth;
 
                 //update native camera parameters
-                renderCommandBuffer.IssuePluginEventAndData(ZibraLiquidBridge.GetCameraUpdateFunction(), ZibraLiquidBridge.EventAndInstanceID(0, CurrentInstanceID), camNativeParams[cam]);
+                renderCommandBuffer.IssuePluginEventAndData(HoneyLiquidBridge.GetCameraUpdateFunction(), HoneyLiquidBridge.EventAndInstanceID(0, CurrentInstanceID), camNativeParams[cam]);
 
                 renderCommandBuffer.Blit(BuiltinRenderTextureType.CurrentActive, background);
                 RenderParticelsNative(renderCommandBuffer);
@@ -858,7 +858,7 @@ namespace com.zibra.liquid.Solver
 
             if (isDirty)
             {
-                ZibraLiquidBridge.RegisterRenderResources(CurrentInstanceID, color0.GetNativeTexturePtr(), color1.GetNativeTexturePtr());
+                HoneyLiquidBridge.RegisterRenderResources(CurrentInstanceID, color0.GetNativeTexturePtr(), color1.GetNativeTexturePtr());
             }
 
             return isDirty;
@@ -874,17 +874,17 @@ namespace com.zibra.liquid.Solver
             timestep = dt;
             solverCommandBuffer.Clear();
 
-#if ZIBRA_LIQUID_PAID_VERSION
+#if HONEY_LIQUID_PAID_VERSION
             ApplyForceInteraction();
 #endif
             SetFluidParameters();
             AddColliderSDFs();
 
             var gcparamBuffer = GCHandle.Alloc(fluidParametersParams, GCHandleType.Pinned);
-            ZibraLiquidBridge.SetFluidParameters(CurrentInstanceID, gcparamBuffer.AddrOfPinnedObject());
+            HoneyLiquidBridge.SetFluidParameters(CurrentInstanceID, gcparamBuffer.AddrOfPinnedObject());
             gcparamBuffer.Free();
 
-            solverCommandBuffer.IssuePluginEvent(ZibraLiquidBridge.GetRenderEventFunc(), ZibraLiquidBridge.EventAndInstanceID(3, CurrentInstanceID));
+            solverCommandBuffer.IssuePluginEvent(HoneyLiquidBridge.GetRenderEventFunc(), HoneyLiquidBridge.EventAndInstanceID(3, CurrentInstanceID));
             Graphics.ExecuteCommandBuffer(solverCommandBuffer);
 
             //update internal time
@@ -892,7 +892,7 @@ namespace com.zibra.liquid.Solver
             simulationInternalFrame++;
         }
 
-#if ZIBRA_LIQUID_PAID_VERSION
+#if HONEY_LIQUID_PAID_VERSION
         private void ApplyForcesTorques()
         {
             //load forces and torques asynchronously 
@@ -949,7 +949,7 @@ namespace com.zibra.liquid.Solver
             }
 
             GCHandle gcparamBuffer = GCHandle.Alloc(objPos, GCHandleType.Pinned);
-            ZibraLiquidBridge.UpdateForceInteractionBuffers(CurrentInstanceID, gcparamBuffer.AddrOfPinnedObject(), sdfColliders.Count);
+            HoneyLiquidBridge.UpdateForceInteractionBuffers(CurrentInstanceID, gcparamBuffer.AddrOfPinnedObject(), sdfColliders.Count);
             gcparamBuffer.Free();
         }
 #endif
@@ -1037,7 +1037,7 @@ namespace com.zibra.liquid.Solver
 
             if (Activated)
             {
-                ZibraLiquidBridge.ReleaseResources(CurrentInstanceID);
+                HoneyLiquidBridge.ReleaseResources(CurrentInstanceID);
                 Activated = false;
             }
 
@@ -1087,7 +1087,7 @@ namespace com.zibra.liquid.Solver
 
             // DO NOT USE AllFluids.Remove(this)
             // This will not result in equivalent code
-            // ZibraLiquid::Equals is overriden and don't have correct implementation
+            // HoneyLiquid::Equals is overriden and don't have correct implementation
 
             if (AllFluids != null)
             {

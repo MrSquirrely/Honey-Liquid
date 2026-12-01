@@ -1,6 +1,6 @@
-namespace com.zibra.liquid.Editor
+namespace com.mrsquirrely.honeyliquid.Editor
 {
-	static class ZibraAIPackage
+	static class HoneyLiquidPackage
 	{
 		public const string ZibraAiSupportEmail = "support@zibraai.com";
 		public const string ZibraAiCeoEMail = "ceo@zibraai.com";
@@ -9,13 +9,14 @@ namespace com.zibra.liquid.Editor
 		public const string ZibraAiFBUrl = "https://www.facebook.com/zibraAI/";
 		public const string ZibraAiYoutubeUrl = "https://www.youtube.com/channel/UC2AkLxzSIFTB1E2lvNs73xg";
 		public const string ZibraAiDiscordUrl = "https://discord.gg/G4FNajB3D9";
+		public const string RepositoryUrl = "https://github.com/MrSquirrely/Honey-Liquid";
 
-		public const string PackageName = "com.zibra.liquids-free";
+		public const string PackageName = "com.mrsquirrely.honey-liquid";
 		public const string DisplayName = "Honey Liquid";
-		public const string RootMenu = "Zibra AI/" + DisplayName + "/";
+		public const string RootMenu = DisplayName + "/";
 
-#if ZIBRA_PLUGIN
-        public static readonly string RootPath = "Assets/Plugins/Zibra/Liquids";
+#if HONEY_LIQUID_PLUGIN
+        public static readonly string RootPath = "Assets/Plugins/HoneyLiquid";
 #else
 		public static readonly string RootPath = PackageManagerUtility.GetPackageRootPath(PackageName);
 #endif

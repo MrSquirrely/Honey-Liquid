@@ -6,7 +6,7 @@ using UnityEditor;
 using UnityEngine;
 using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 
-namespace com.zibra.liquid
+namespace com.mrsquirrely.honeyliquid
 {
     /// <summary>
     /// Package Manager utility methods.

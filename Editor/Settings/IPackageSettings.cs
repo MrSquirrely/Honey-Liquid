@@ -1,4 +1,4 @@
-namespace com.zibra.liquid.Editor {
+namespace com.mrsquirrely.honeyliquid.Editor {
 	interface IPackageInfo {
 		string DisplayName { get; }
 		string Description { get; }

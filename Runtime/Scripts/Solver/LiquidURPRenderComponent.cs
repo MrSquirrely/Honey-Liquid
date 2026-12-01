@@ -7,11 +7,11 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
 using UnityEngine.Rendering.Universal;
 
-using com.zibra.liquid.Solver;
+using com.mrsquirrely.honeyliquid.Solver;
 
-namespace com.zibra.liquid {
+namespace com.mrsquirrely.honeyliquid {
     /// <summary>
-    /// URP renderer feature that draws every active <see cref="ZibraLiquid"/>.
+    /// URP renderer feature that draws every active <see cref="HoneyLiquid"/>.
     /// Add it to the Universal Renderer asset used by the project.
     /// </summary>
     public class LiquidURPRenderComponent : ScriptableRendererFeature {
@@ -24,7 +24,7 @@ namespace com.zibra.liquid {
         public LiquidURPRenderSettings settings = new();
 
         public class LiquidURPRenderPass : ScriptableRenderPass {
-            private const string PassName = "ZibraLiquid.Render";
+            private const string PassName = "HoneyLiquid.Render";
 
             private static readonly int CameraDepthTexture = Shader.PropertyToID("_CameraDepthTexture");
 
@@ -73,7 +73,7 @@ namespace com.zibra.liquid {
                 CommandBuffer cmd = CommandBufferHelpers.GetNativeCommandBuffer(context.cmd);
                 Camera camera = data.Camera;
 
-                foreach (ZibraLiquid liquid in ZibraLiquid.AllFluids) {
+                foreach (HoneyLiquid liquid in HoneyLiquid.AllFluids) {
                     if ((liquid == null) || !liquid.initialized) {
                         continue;
                     }
@@ -84,10 +84,10 @@ namespace com.zibra.liquid {
                     liquid.UpdateCamera(camera);
 
                     // Set initial parameters in the native plugin
-                    ZibraLiquidBridge.SetCameraParameters(liquid.CurrentInstanceID, liquid.camNativeParams[camera]);
+                    HoneyLiquidBridge.SetCameraParameters(liquid.CurrentInstanceID, liquid.camNativeParams[camera]);
                     cmd.IssuePluginEventAndData(
-                        ZibraLiquidBridge.GetCameraUpdateFunction(),
-                        ZibraLiquidBridge.EventAndInstanceID(0, liquid.CurrentInstanceID),
+                        HoneyLiquidBridge.GetCameraUpdateFunction(),
+                        HoneyLiquidBridge.EventAndInstanceID(0, liquid.CurrentInstanceID),
                         liquid.camNativeParams[camera]);
 
                     // Copy the screen for refraction
@@ -115,7 +115,7 @@ namespace com.zibra.liquid {
                 return;
             }
 
-            if (ZibraLiquid.AllFluids.Count == 0) {
+            if (HoneyLiquid.AllFluids.Count == 0) {
                 return;
             }
 

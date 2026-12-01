@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace com.zibra.liquid.Samples
+namespace com.mrsquirrely.honeyliquid.Samples
 {
     public class BoatController : MonoBehaviour
     {

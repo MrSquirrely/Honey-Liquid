@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace com.zibra.liquid.DataStructures
+namespace com.mrsquirrely.honeyliquid.DataStructures
 {
     [Serializable]
     public class MaterialParametersMPM

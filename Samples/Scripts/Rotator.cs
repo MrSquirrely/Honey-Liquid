@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Serialization;
 
-namespace com.zibra.liquid.Samples
+namespace com.mrsquirrely.honeyliquid.Samples
 {
     public class Rotator : MonoBehaviour
     {

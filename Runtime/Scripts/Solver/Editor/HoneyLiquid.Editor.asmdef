@@ -1,12 +1,12 @@
 {
-    "name": "ZibraAILiquid.Samples",
+    "name": "HoneyLiquid.Editor",
     "references": [
-        "ZibraAILiquid",
-        "Unity.InputSystem"
+        "HoneyLiquid",
+        "Unity.RenderPipelines.HighDefinition.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
     ],
     "includePlatforms": [
-        "Editor",
-        "WindowsStandalone64"
+        "Editor"
     ],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
@@ -16,9 +16,9 @@
     "defineConstraints": [],
     "versionDefines": [
         {
-            "name": "com.unity.inputsystem",
-            "expression": "1.0.0",
-            "define": "ZIBRA_INPUT_SYSTEM"
+            "name": "com.unity.render-pipelines.high-definition",
+            "expression": "17.0.0",
+            "define": "UNITY_PIPELINE_HDRP"
         }
     ],
     "noEngineReferences": false

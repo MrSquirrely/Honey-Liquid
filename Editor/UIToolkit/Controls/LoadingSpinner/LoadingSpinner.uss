@@ -1,4 +1,4 @@
-﻿.zibraai-loading-spinner {
+﻿.honey-liquid-loading-spinner {
     align-items: flex-start;
     width: 16px;
     height: 16px;
@@ -6,7 +6,7 @@
     top: 8px;
 }
 
-.zibraai-loading-spinner .image {
+.honey-liquid-loading-spinner .image {
     width: 16px;
     height: 16px;
     left: -8px;

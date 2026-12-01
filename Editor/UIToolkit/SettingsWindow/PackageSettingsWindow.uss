@@ -49,13 +49,13 @@
     margin-top: 5px;
 }
 
-.zibraai-button-strip__button {
+.honey-liquid-button-strip__button {
     cursor: link;
     -unity-font-style: bold;
     border-color: rgba(0, 0, 0, 0);
     background-color: rgba(0, 0, 0, 0);
 }
 
-.zibraai-button-strip__button--active {
+.honey-liquid-button-strip__button--active {
     background-color: rgba(0, 0, 0, 0);
 }
