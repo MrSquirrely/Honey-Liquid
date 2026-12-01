@@ -31,5 +31,11 @@ namespace honeyliquid.DataStructures
         [Tooltip("The strenght of the force acting on a liquid while its touching objects, recommended 3.0")]
         [Range(0.25f, 20.0f)]
         public float BoundaryForce = 3.0f;
+
+        [Tooltip("How strongly the liquid holds on to colliders and the container walls. The scale is the solver's own and is far from even: "
+            + "below about 5 there is nothing to see, 30 makes the liquid drag and pool in place instead of spreading, "
+            + "100 coats a surface and creeps down it, and 300 or more sticks where it lands")]
+        [Range(0.0f, 500.0f)]
+        public float BoundaryFriction = 0.1f;
     }
 }

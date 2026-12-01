@@ -1,0 +1,131 @@
+// Signed distance colliders evaluated outside the native plugin.
+//
+// The solver hands every collider the same three buffers each step:
+//   Coordinates  float4 per grid node, xyz is the node's world position (x runs fastest, then y, then z)
+//   Output       float per grid node, the signed distance to the nearest collider so far, in world units
+//   OutputID     int per grid node, the list index of the collider that distance belongs to
+// A collider unites itself by writing its own distance wherever it is smaller than what is already there.
+
+#pragma kernel Clear
+#pragma kernel Shape
+#pragma kernel Capsules
+
+#define SHAPE_CAPSULE 0
+#define SHAPE_CYLINDER 1
+#define SHAPE_TUBE 2
+#define SHAPE_TORUS 3
+#define SHAPE_BOWL 4
+
+#define MAX_CAPSULES 32
+
+StructuredBuffer<float4> Coordinates;
+RWStructuredBuffer<float> Output;
+RWStructuredBuffer<int> OutputID;
+
+int Elements;
+int ColliderID;
+
+int ShapeType;
+float4 ShapePosition;
+float4 ShapeRotation;
+// x: radius, y: half height, z: wall thickness or ring radius, w: 1 when a tube has a floor
+float4 ShapeSize;
+
+int CapsuleCount;
+// xyz: end point in world space, w: radius
+float4 CapsuleStarts[MAX_CAPSULES];
+float4 CapsuleEnds[MAX_CAPSULES];
+
+float3 RotateByInverse(float3 v, float4 q) {
+    float3 u = -q.xyz;
+    return v + (2.0 * cross(u, cross(u, v) + (q.w * v)));
+}
+
+float Box2D(float2 p, float2 centre, float2 halfSize) {
+    float2 d = abs(p - centre) - halfSize;
+    return min(max(d.x, d.y), 0.0) + length(max(d, 0.0));
+}
+
+float ShapeDistance(float3 p) {
+    float radius = ShapeSize.x;
+    float halfHeight = ShapeSize.y;
+    // Every shape is a solid of revolution around local Y, so it reduces to two dimensions
+    float2 q = float2(length(p.xz), p.y);
+
+    if (ShapeType == SHAPE_CAPSULE) {
+        float straight = max(halfHeight - radius, 0.0);
+        q.y -= clamp(q.y, -straight, straight);
+        return length(q) - radius;
+    }
+
+    if (ShapeType == SHAPE_CYLINDER) {
+        return Box2D(q, float2(0.0, 0.0), float2(radius, halfHeight));
+    }
+
+    if (ShapeType == SHAPE_TUBE) {
+        float halfWall = 0.5 * ShapeSize.z;
+        float distance = Box2D(q, float2(radius - halfWall, 0.0), float2(halfWall, halfHeight));
+        if (ShapeSize.w > 0.5) {
+            distance = min(distance, Box2D(q, float2(0.0, halfWall - halfHeight), float2(radius, halfWall)));
+        }
+        return distance;
+    }
+
+    if (ShapeType == SHAPE_TORUS) {
+        return length(float2(q.x - radius, q.y)) - ShapeSize.z;
+    }
+
+    // Bowl: the lower half of a hollow sphere
+    float halfShell = 0.5 * ShapeSize.z;
+    return max(abs(length(q) - (radius - halfShell)) - halfShell, q.y);
+}
+
+float CapsuleDistance(float3 p, float4 start, float4 end) {
+    float3 pa = p - start.xyz;
+    float3 ba = end.xyz - start.xyz;
+    float h = saturate(dot(pa, ba) / max(dot(ba, ba), 1e-8));
+    return length(pa - (ba * h)) - lerp(start.w, end.w, h);
+}
+
+void Unite(uint index, float distance) {
+    if (distance < Output[index]) {
+        Output[index] = distance;
+        OutputID[index] = ColliderID;
+    }
+}
+
+[numthreads(256, 1, 1)]
+void Shape(uint3 id : SV_DispatchThreadID) {
+    if (id.x >= (uint)Elements) {
+        return;
+    }
+
+    float3 local = RotateByInverse(Coordinates[id.x].xyz - ShapePosition.xyz, ShapeRotation);
+    Unite(id.x, ShapeDistance(local));
+}
+
+[numthreads(256, 1, 1)]
+void Capsules(uint3 id : SV_DispatchThreadID) {
+    if (id.x >= (uint)Elements) {
+        return;
+    }
+
+    float3 p = Coordinates[id.x].xyz;
+    float distance = 1e10;
+    for (int i = 0; i < CapsuleCount; i++) {
+        distance = min(distance, CapsuleDistance(p, CapsuleStarts[i], CapsuleEnds[i]));
+    }
+
+    Unite(id.x, distance);
+}
+
+// Nothing but a native collider resets the grid, so without this a scene with none of those would see whatever was left behind
+[numthreads(256, 1, 1)]
+void Clear(uint3 id : SV_DispatchThreadID) {
+    if (id.x >= (uint)Elements) {
+        return;
+    }
+
+    Output[id.x] = 1e10;
+    OutputID[id.x] = 0;
+}

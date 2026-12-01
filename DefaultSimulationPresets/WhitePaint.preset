@@ -239,6 +239,10 @@ Preset:
     value: 2.5
     objectReference: {fileID: 0}
   - target: {fileID: 0}
+    propertyPath: solverParameters.BoundaryFriction
+    value: 100
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
     propertyPath: materialParameters.RefractionColor.r
     value: 1
     objectReference: {fileID: 0}

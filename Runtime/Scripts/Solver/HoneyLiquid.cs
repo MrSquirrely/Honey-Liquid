@@ -96,6 +96,57 @@ namespace honeyliquid.Solver
         public ComputeBuffer PositionRadius { get; private set; } //in world space
         public ComputeBuffer Velocity { get; private set; }
         public ComputeBuffer[] Affine { get; private set; }
+
+        /// <summary>
+        /// How many particles the buffers have room for. Larger than <see cref="NumParticles"/> only when the scene has emitters.
+        /// </summary>
+        public int ParticleCapacity { get; private set; }
+
+        /// <summary>
+        /// Multiply a speed in world units per second by this to get the solver's cells per unit of simulation time.
+        /// </summary>
+        public float WorldToSolverSpeed => 1.0f / (cellSize * simTimePerSec);
+
+        /// <summary>
+        /// Simulation time that the last frame advanced by, over all of its iterations.
+        /// </summary>
+        public float LastFrameSimulationTime => timestep * iterationsPerFrame;
+
+        private static readonly int EmitStartId = Shader.PropertyToID("EmitStart");
+        private static readonly int EmitCountId = Shader.PropertyToID("EmitCount");
+        private static readonly int SeedId = Shader.PropertyToID("Seed");
+        private static readonly int RoundId = Shader.PropertyToID("Round");
+        private static readonly int LatticeId = Shader.PropertyToID("Lattice");
+        private static readonly int OriginId = Shader.PropertyToID("Origin");
+        private static readonly int AxisXId = Shader.PropertyToID("AxisX");
+        private static readonly int AxisYId = Shader.PropertyToID("AxisY");
+        private static readonly int AxisZId = Shader.PropertyToID("AxisZ");
+        private static readonly int VelocityId = Shader.PropertyToID("Velocity");
+        private static readonly int SpreadId = Shader.PropertyToID("Spread");
+        private static readonly int MassId = Shader.PropertyToID("Mass");
+        private static readonly int TaggedMassId = Shader.PropertyToID("TaggedMass");
+        private static readonly int PositionMassId = Shader.PropertyToID("PositionMass");
+        private static readonly int PositionMassCopyId = Shader.PropertyToID("PositionMassCopy");
+        private static readonly int Affine0Id = Shader.PropertyToID("Affine0");
+        private static readonly int Affine1Id = Shader.PropertyToID("Affine1");
+        private static readonly int ElementsId = Shader.PropertyToID("Elements");
+        private static readonly int OutputId = Shader.PropertyToID("Output");
+        private static readonly int OutputIdId = Shader.PropertyToID("OutputID");
+
+        private ComputeShader particleShader;
+        private int emitKernel;
+        private const int MaxPendingKicks = 60;
+
+        private struct PendingKick {
+            public int Tag;
+            public Vector3 Velocity;
+            public float Spread;
+            public int Frame;
+        }
+
+        private readonly List<PendingKick> pendingKicks = new();
+        private int kickKernel;
+        private int emitSeed;
       
         public MaterialParametersMPM mpmMaterialParameters;
         public bool isEnabled = true;
@@ -437,14 +488,16 @@ namespace honeyliquid.Solver
 
             NumParticles = (int) (density * emitterCells.x * emitterCells.y * emitterCells.z);
             NumParticles = Math.Min(NumParticles, MaxNumParticles);
+            // Emitters add particles while the simulation runs, so their slots have to exist from the start
+            ParticleCapacity = HasEmitters() ? MaxNumParticles : Math.Max(NumParticles, 1);
             isEnabled = true;
             var numParticlesRounded =
-                (int) Math.Ceiling((double) NumParticles / MPM_THREADS) * MPM_THREADS; // round to workgroup size
+                (int) Math.Ceiling((double) ParticleCapacity / MPM_THREADS) * MPM_THREADS; // round to workgroup size
 
             GridSize = Vector3Int.CeilToInt(containerSize / targetCellSize);
 
-            PositionMass = new ComputeBuffer(NumParticles, 4 * sizeof(float));
-            PositionRadius = new ComputeBuffer(NumParticles, sizeof(uint));
+            PositionMass = new ComputeBuffer(numParticlesRounded, 4 * sizeof(float));
+            PositionRadius = new ComputeBuffer(numParticlesRounded, sizeof(uint));
             Affine = new ComputeBuffer[2];
             Affine[0] = new ComputeBuffer(4 * numParticlesRounded, 2 * sizeof(int));
             Affine[1] = new ComputeBuffer(4 * numParticlesRounded, 2 * sizeof(int));
@@ -465,8 +518,9 @@ namespace honeyliquid.Solver
                 name = "HoneyLiquid.Render"
             };
 
+
             particlesInitValuesParams.InitMass = particleMass;
-            particlesInitValuesParams.ParticlesCount = NumParticles;
+            particlesInitValuesParams.ParticlesCount = ParticleCapacity;
             particlesInitValuesParams.InitPos = position;
             particlesInitValuesParams.InitVel = velocity;
             particlesInitValuesParams.InitScale = scale;
@@ -503,7 +557,7 @@ namespace honeyliquid.Solver
 
             IndexGrid = new ComputeBuffer(numNodes, 2 * sizeof(int));
 
-            int NumParticlesRounded = (int)Math.Ceiling((double)NumParticles / MPM_THREADS) * MPM_THREADS;// round to workgroup size
+            int NumParticlesRounded = (int)Math.Ceiling((double)ParticleCapacity / MPM_THREADS) * MPM_THREADS;// round to workgroup size
 
             ParticleDensity = new ComputeBuffer(NumParticlesRounded, sizeof(float));
             positionMassCopy = new ComputeBuffer(NumParticlesRounded, 4 * sizeof(float));
@@ -581,6 +635,7 @@ namespace honeyliquid.Solver
                 InitializeParticles(maxParticleNumber, newpos, fluidInitialVelocity, emitterSize / cellSize, cellSize,
                     solverParameters.ParticlesPerCell * emitterDensity);
                 InitializeSolver(Camera.main, solverParameters, cellSize);
+                WriteStartingParticles(newpos, emitterSize / cellSize, fluidInitialVelocity);
                 HoneyLiquidBridge.SetCollidersCount(CurrentInstanceID, FindObjectsByType<SDFCollider>().Length);
 
                 Activated = true;
@@ -631,6 +686,8 @@ namespace honeyliquid.Solver
                 for (var i = 0; i < iterationsPerFrame; i++)
                 {
                     StepPhysics(timeStep);
+                    ApplyPendingKicks();
+                    ParkSpareParticles();
                 }
             }
 
@@ -954,16 +1011,209 @@ namespace honeyliquid.Solver
         }
 #endif
 
-        private void AddColliderSDFs()
-        {
-            var id = 0;
-            foreach (var sdfCollider in sdfColliders.Where(sdfCollider => sdfCollider != null && sdfCollider.enabled))
-            {
-                //compute the SDF and unite the sdfs with the given buffer
-                //first argument is the positions and the second is the buffer to write to
-                sdfCollider.ComputeSDF_Unite(CurrentInstanceID, solverCommandBuffer, gridNodePositions, GridSDF, GridID, id, numNodes);
-                id++;
+        private void AddColliderSDFs() {
+            // Only the plugin's own colliders ever reset the grid, so it is cleared here for scenes that have none of them
+            ComputeShader colliderShader = ShapeSDFCollider.ColliderShader;
+            solverCommandBuffer.SetComputeIntParam(colliderShader, ElementsId, numNodes);
+            solverCommandBuffer.SetComputeBufferParam(colliderShader, ShapeSDFCollider.ClearKernel, OutputId, GridSDF);
+            solverCommandBuffer.SetComputeBufferParam(colliderShader, ShapeSDFCollider.ClearKernel, OutputIdId, GridID);
+            solverCommandBuffer.DispatchCompute(colliderShader, ShapeSDFCollider.ClearKernel, (numNodes + 255) / 256, 1, 1);
+
+            // The plugin's colliders are written first so that whatever they do to the grid cannot undo one of the others
+            int id = 0;
+            for (int pass = 0; pass < 2; pass++) {
+                foreach (SDFCollider sdfCollider in sdfColliders) {
+                    if ((sdfCollider == null) || !sdfCollider.isActiveAndEnabled || ((sdfCollider is AnalyticSDFCollider) != (pass == 0))) {
+                        continue;
+                    }
+
+                    sdfCollider.ComputeSDF_Unite(CurrentInstanceID, solverCommandBuffer, gridNodePositions, GridSDF, GridID, id, numNodes);
+                    id++;
+                }
             }
+        }
+
+        /// <summary>
+        /// Adds particles to the running simulation, spread through a short cylinder that starts at <paramref name="origin"/>.
+        /// </summary>
+        /// <remarks>
+        /// The particles appear at once but stay still for one solver step before they take up <paramref name="velocity"/>,
+        /// because the solver cannot move a particle it has not sorted yet.
+        /// </remarks>
+        /// <param name="origin">Centre of the opening the particles come out of, in world space.</param>
+        /// <param name="direction">Which way the opening faces.</param>
+        /// <param name="radius">Radius of the opening in world units.</param>
+        /// <param name="length">How far along <paramref name="direction"/> the new particles are spread, in world units.</param>
+        /// <param name="velocity">Starting velocity in world units per second.</param>
+        /// <param name="spread">Random variation added to the velocity, in world units per second.</param>
+        /// <param name="count">How many particles to add.</param>
+        /// <returns>How many particles were actually added, which is fewer than asked for once <see cref="ParticleCapacity"/> is reached.</returns>
+        public int EmitParticles(Vector3 origin, Vector3 direction, float radius, float length, Vector3 velocity, float spread, int count) {
+            if (!initialized || !Activated || (pendingKicks.Count >= MaxPendingKicks)) {
+                return 0;
+            }
+
+            count = Math.Min(count, ParticleCapacity - NumParticles);
+            if (count <= 0) {
+                return 0;
+            }
+
+            Vector3 forward = (direction.sqrMagnitude > 1e-12f) ? direction.normalized : Vector3.forward;
+            Vector3 side = Vector3.Cross(forward, (Mathf.Abs(forward.y) < 0.99f) ? Vector3.up : Vector3.right).normalized;
+            Vector3 up = Vector3.Cross(side, forward);
+            float toCells = 1.0f / cellSize;
+            Vector3 gridOrigin = (origin - (containerPos - (containerSize * 0.5f))) * toCells;
+            float taggedMass = QueueKick(velocity * WorldToSolverSpeed, spread * WorldToSolverSpeed);
+
+            // The solver sorts particles by grid cell every step, which keeps the live ones at the front and the spare ones,
+            // parked in the last cell, at the back. So the first spare slot is always the one after the last live particle.
+            WriteParticles(NumParticles, count, gridOrigin, side * (radius * toCells), up * (radius * toCells),
+                forward * (length * toCells), true, taggedMass);
+
+            NumParticles += count;
+            return count;
+        }
+
+        /// <summary>
+        /// Writes position and mass for a run of particle slots, at rest. Everything here is in the solver's own units.
+        /// </summary>
+        /// <param name="lattice">When set, particles are laid out on a jittered grid of this many cells rather than at random.</param>
+        private void WriteParticles(int start, int count, Vector3 origin, Vector3 axisX, Vector3 axisY, Vector3 axisZ, bool round,
+            float mass, Vector3Int lattice = default) {
+            if (count <= 0) {
+                return;
+            }
+
+            LoadParticleShader();
+            particleShader.SetInt(EmitStartId, start);
+            particleShader.SetInt(EmitCountId, count);
+            particleShader.SetInt(SeedId, emitSeed++);
+            particleShader.SetInt(RoundId, round ? 1 : 0);
+            particleShader.SetInts(LatticeId, lattice.x, lattice.y, lattice.z, 0);
+            particleShader.SetVector(OriginId, origin);
+            particleShader.SetVector(AxisXId, axisX);
+            particleShader.SetVector(AxisYId, axisY);
+            particleShader.SetVector(AxisZId, axisZ);
+            particleShader.SetVector(VelocityId, Vector3.zero);
+            particleShader.SetVector(Size, (Vector3)GridSize);
+            particleShader.SetFloat(SpreadId, 0.0f);
+            particleShader.SetFloat(MassId, mass);
+            SetParticleBuffers(emitKernel);
+            particleShader.Dispatch(emitKernel, (count + 63) / 64, 1, 1);
+        }
+
+        /// <summary>
+        /// Remembers a velocity to hand to the particles about to be written, and returns the mass that marks them as waiting for it.
+        /// </summary>
+        private float QueueKick(Vector3 velocity, float spread) {
+            // Marks only have to be unique among the batches still waiting, which is at most a frame's worth
+            int tag = 1;
+            while (pendingKicks.Exists(kick => kick.Tag == tag)) {
+                tag++;
+            }
+
+            pendingKicks.Add(new PendingKick {
+                Tag = tag,
+                Velocity = velocity,
+                Spread = spread,
+                Frame = simulationInternalFrame
+            });
+            return TaggedMass(tag);
+        }
+
+        private float TaggedMass(int tag) {
+            return particleMass * (1.0f + (tag / 1024.0f));
+        }
+
+        /// <summary>
+        /// Applies the starting velocity of every batch of particles that has now been through one solver step.
+        /// </summary>
+        private void ApplyPendingKicks() {
+            for (int i = pendingKicks.Count - 1; i >= 0; i--) {
+                PendingKick kick = pendingKicks[i];
+                if (kick.Frame >= simulationInternalFrame) {
+                    continue;
+                }
+
+                pendingKicks.RemoveAt(i);
+                LoadParticleShader();
+                particleShader.SetInt(EmitCountId, ParticleCapacity);
+                particleShader.SetInt(SeedId, emitSeed++);
+                particleShader.SetVector(VelocityId, kick.Velocity);
+                particleShader.SetFloat(SpreadId, kick.Spread);
+                particleShader.SetFloat(MassId, particleMass);
+                particleShader.SetFloat(TaggedMassId, TaggedMass(kick.Tag));
+                SetParticleBuffers(kickKernel);
+                particleShader.Dispatch(kickKernel, (ParticleCapacity + 63) / 64, 1, 1);
+            }
+        }
+
+        /// <summary>
+        /// Puts the unused particles back in their corner. They have no mass, but the solver still lets them sink a little each step.
+        /// </summary>
+        private void ParkSpareParticles() {
+            WriteParticles(NumParticles, ParticleCapacity - NumParticles, ParkingPosition, Vector3.zero, Vector3.zero, Vector3.zero,
+                false, 0.0f);
+        }
+
+        private void LoadParticleShader() {
+            if (particleShader != null) {
+                return;
+            }
+
+            particleShader = Resources.Load<ComputeShader>("Shaders/HoneyLiquidParticles");
+            emitKernel = particleShader.FindKernel("Emit");
+            kickKernel = particleShader.FindKernel("Kick");
+        }
+
+        private void SetParticleBuffers(int kernel) {
+            particleShader.SetBuffer(kernel, PositionMassId, PositionMass);
+            particleShader.SetBuffer(kernel, PositionMassCopyId, positionMassCopy);
+            particleShader.SetBuffer(kernel, Affine0Id, Affine[0]);
+            particleShader.SetBuffer(kernel, Affine1Id, Affine[1]);
+        }
+
+        /// <summary>
+        /// Lays the starting block of liquid out on a jittered grid and parks every unused particle.
+        /// </summary>
+        /// <remarks>
+        /// This replaces what the native initialiser wrote. That one only fills whole batches of particles and leaves the
+        /// remainder as uninitialised memory, which shows up as a clump of liquid shooting into a corner of the container.
+        /// It also has no way to make the starting velocity stick, for the reason given on <see cref="EmitParticles"/>.
+        /// </remarks>
+        private void WriteStartingParticles(Vector3 centre, Vector3 size, Vector3 velocity) {
+            // Spare particles are still simulated, so they wait with no mass where they cannot push on anything
+            WriteParticles(0, ParticleCapacity, ParkingPosition, Vector3.zero, Vector3.zero, Vector3.zero, false, 0.0f);
+
+
+            if (NumParticles <= 0) {
+                return;
+            }
+
+            float spacing = Mathf.Pow((size.x * size.y * size.z) / NumParticles, 1.0f / 3.0f);
+            int columns = Math.Max(1, Mathf.RoundToInt(size.x / spacing));
+            int rows = Math.Max(1, Mathf.RoundToInt(size.y / spacing));
+            int layers = Math.Max(1, Mathf.CeilToInt((float)NumParticles / (columns * rows)));
+            Vector3 half = size * 0.5f;
+            float mass = (velocity.sqrMagnitude > 0.0f) ? QueueKick(velocity, 0.0f) : particleMass;
+
+            WriteParticles(0, NumParticles, centre - new Vector3(0, 0, half.z), new Vector3(half.x, 0, 0), new Vector3(0, half.y, 0),
+                new Vector3(0, 0, size.z), false, mass, new Vector3Int(columns, rows, layers));
+        }
+
+        /// <summary>
+        /// Where unused particles are kept, in grid cells: inside the last cell of the container, which sorts after every other.
+        /// </summary>
+        private Vector3 ParkingPosition => new Vector3(GridSize.x - 1.5f, GridSize.y - 1.5f, GridSize.z - 1.5f);
+
+        private bool HasEmitters() {
+            foreach (HoneyLiquidEmitter emitter in FindObjectsByType<HoneyLiquidEmitter>(FindObjectsInactive.Include)) {
+                if ((emitter.liquid == null) || ReferenceEquals(emitter.liquid, this)) {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static float INT2Float(int a)
@@ -978,7 +1228,7 @@ namespace honeyliquid.Solver
         {
             fluidParametersParams.affine_amount = 4.0f * (1.0f - parameters.Viscosity);
             fluidParametersParams.boundary_force = parameters.BoundaryForce;
-            fluidParametersParams.boundary_friction = 0.1f;
+            fluidParametersParams.boundary_friction = parameters.BoundaryFriction;
             fluidParametersParams.ContainerPos = containerPos;
             fluidParametersParams.ContainerScale = containerSize;
             fluidParametersParams.deformation_decay = 0.0f;
@@ -995,7 +1245,9 @@ namespace honeyliquid.Solver
             fluidParametersParams.group = 0;
             fluidParametersParams.node_delta = Vector3.zero;
             fluidParametersParams.NumNodes = numNodes;
-            fluidParametersParams.NumParticles = NumParticles;
+            // The solver takes its particle count once, when its buffers are registered, so it always runs the whole pool.
+            // Registering them again with a new count is not a way round that: it crashes the plugin.
+            fluidParametersParams.NumParticles = ParticleCapacity;
             fluidParametersParams.rest_density = parameters.ParticlesPerCell;
             fluidParametersParams.simulation_frame = simulationInternalFrame;
             fluidParametersParams.simulation_time = simulationInternalTime;
@@ -1082,6 +1334,7 @@ namespace honeyliquid.Solver
             Camera.onPreRender -= UpdateCamera;
 
             solverCommandBuffer = null;
+            pendingKicks.Clear();
 
             initialized = false;
 
