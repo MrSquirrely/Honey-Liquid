@@ -2,7 +2,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using JetBrains.Annotations;
 using UnityEditor;
 using UnityEngine.UIElements;
 
@@ -13,17 +12,9 @@ namespace com.zibra.liquid.Editor
     /// First and last buttons are styled to have round corners.
     /// Component is made to replace IMGUI Toolbar: <see href="https://docs.unity3d.com/ScriptReference/GUILayout.Toolbar.html"/>
     /// </summary>
-    sealed class ButtonStrip : VisualElement
+    [UxmlElement]
+    sealed partial class ButtonStrip : VisualElement
     {
-        /// <exclude/>
-        [UsedImplicitly]
-        public new class UxmlFactory : UxmlFactory<ButtonStrip, UxmlTraits> {}
-
-        /// <summary>
-        /// <exclude/>
-        /// </summary>
-        public new class UxmlTraits : BindableElement.UxmlTraits { }
-
         /// <summary>
         /// ButtonStrip control Uss class name
         /// </summary>

@@ -29,7 +29,7 @@ namespace com.zibra.liquid
             {
                 if (liquid.initialized && liquid.simulationInternalFrame > 1)
                 {
-                    liquid.SetMaterialParams(ctx.hdCamera.camera);
+                    liquid.SetMaterialParams();
                     liquid.UpdateNativeTextures(ctx.hdCamera.camera);
                     liquid.UpdateNativeRenderParams(ctx.hdCamera.camera);
 
@@ -58,7 +58,7 @@ namespace com.zibra.liquid
             }
         }
 
-        public FluidHDRPRender fluidPass;
+        [System.NonSerialized] public FluidHDRPRender fluidPass;
     }
 }
 

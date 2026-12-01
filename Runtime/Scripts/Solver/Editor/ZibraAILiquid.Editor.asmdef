@@ -2,7 +2,6 @@
     "name": "ZibraAILiquid.Editor",
     "references": [
         "ZibraAILiquid",
-        "com.zibra.liquid",
         "Unity.RenderPipelines.HighDefinition.Runtime",
         "Unity.RenderPipelines.Core.Runtime"
     ],
@@ -18,12 +17,7 @@
     "versionDefines": [
         {
             "name": "com.unity.render-pipelines.high-definition",
-            "expression": "",
-            "define": "UNITY_PIPELINE_HDRP"
-        },
-        {
-            "name": "com.unity.scriptablebuildpipeline",
-            "expression": "",
+            "expression": "17.0.0",
             "define": "UNITY_PIPELINE_HDRP"
         }
     ],

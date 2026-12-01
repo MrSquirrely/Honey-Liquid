@@ -24,7 +24,7 @@ namespace com.zibra.liquid.Samples
 
         protected void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Space))
+            if (SampleInput.GetKeyDown(KeyCode.Space))
             {
                 ResetDoll();
             }

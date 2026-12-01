@@ -1,5 +1,4 @@
 ﻿#if UNITY_2019_4_OR_NEWER
-using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -8,13 +7,9 @@ namespace com.zibra.liquid.Editor
     /// <summary>
     /// The LoadingSpinner control. let's you place buttons group with the labels or images
     /// </summary>
-    sealed class LoadingSpinner : VisualElement
+    [UxmlElement]
+    sealed partial class LoadingSpinner : VisualElement
     {
-        [UsedImplicitly]
-        internal new class UxmlFactory : UxmlFactory<LoadingSpinner, UxmlTraits> { }
-
-        internal new class UxmlTraits : BindableElement.UxmlTraits { }
-
         bool m_IsActive;
         int m_RotationAngle;
 
@@ -61,7 +56,7 @@ namespace com.zibra.liquid.Editor
 
         void UpdateProgress()
         {
-            transform.rotation = Quaternion.Euler(0, 0, m_RotationAngle);
+            style.rotate = new Rotate(Angle.Degrees(m_RotationAngle));
             m_RotationAngle += k_RotationAngleDelta;
             if (m_RotationAngle > 360)
                 m_RotationAngle -= 360;

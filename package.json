@@ -1,8 +1,8 @@
 {
   "name": "com.zibra.liquids-free",
   "displayName": "Zibra AI - Liquids Free",
-  "version": "1.0.2",
-  "unity": "2019.4",
+  "version": "1.1.0",
+  "unity": "6000.6",
   "keywords": [
     "liquid",
     "fluid",

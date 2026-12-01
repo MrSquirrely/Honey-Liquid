@@ -10,6 +10,18 @@
 
 [Our Website](https://zibra.ai) | [Facebook](https://www.facebook.com/zibraAI/) | [YouTube](https://www.youtube.com/channel/UC2AkLxzSIFTB1E2lvNs73xg) | [Discord](https://discord.gg/G4FNajB3D9) | [Linkedin](https://www.linkedin.com/company/zibra-ai) | [Wiki](https://github.com/ZibraAI/com.zibra.liquids-free/wiki)
 
+### Requirements
+* Unity 6000.6 or newer (this fork is updated for and tested on 6000.6).
+* Windows 64-bit with **Direct3D 11**. The native simulation plugin is a Direct3D 11 binary, so put Direct3D11 first in `Project Settings > Player > Other Settings > Graphics APIs for Windows` (new projects may default to Direct3D 12). The liquid refuses to start on any other graphics API.
+* Built-in Render Pipeline, URP 17 or HDRP 17.
+
+### Render pipeline setup
+* **Built-in**: nothing to do.
+* **URP**: select your Universal Renderer asset and add the `Liquid URP Render Component` renderer feature. The pass uses the Render Graph API and enables the camera depth texture and intermediate color texture on its own.
+* **HDRP**: a custom pass volume is added to the liquid object automatically. This path compiles against HDRP 17 but has not been run.
+
+The sample scene uses Built-in Render Pipeline materials, so its scenery shows up pink under URP or HDRP until you convert those materials.
+
 ### Install from NPM
 * Navigate to the `Packages` directory of your project.
 * Adjust the [project manifest file](https://docs.unity3d.com/Manual/upm-manifestPrj.html) `manifest.json` in a text editor.

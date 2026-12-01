@@ -1,26 +1,12 @@
 ﻿#if UNITY_2019_4_OR_NEWER
-using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace com.zibra.liquid.Editor
 {
-    class Hyperlink : BindableElement
+    [UxmlElement]
+    partial class Hyperlink : BindableElement
     {
-        [UsedImplicitly]
-        public new class UxmlFactory : UxmlFactory<Hyperlink, UxmlTraits> { }
-
-        public new class UxmlTraits : BindableElement.UxmlTraits
-        {
-            readonly UxmlStringAttributeDescription m_Link = new UxmlStringAttributeDescription { name = "link" };
-
-            public override void Init(VisualElement ve, IUxmlAttributes bag, CreationContext cc)
-            {
-                base.Init(ve, bag, cc);
-                ((Hyperlink)ve).Link = m_Link.GetValueFromBag(bag, cc);
-            }
-        }
-
         public const string USSClassName = "zibraai-hyperlink-block";
         public const string HeaderUssClassName = USSClassName + "__header";
         public const string ContentUssClassName = USSClassName + "__content";
@@ -30,6 +16,7 @@ namespace com.zibra.liquid.Editor
 
         public override VisualElement contentContainer => m_Container;
 
+        [UxmlAttribute("link")]
         public string Link
         {
             get => m_Link;

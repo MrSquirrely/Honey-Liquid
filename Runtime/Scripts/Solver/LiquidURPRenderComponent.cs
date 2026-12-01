@@ -1,105 +1,127 @@
 #if UNITY_PIPELINE_URP
 
+using System;
+
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.RenderGraphModule;
 using UnityEngine.Rendering.Universal;
+
 using com.zibra.liquid.Solver;
 
-namespace com.zibra.liquid
-{
-    public class LiquidURPRenderComponent : ScriptableRendererFeature
-    {
-        [System.Serializable]
-        public class LiquidURPRenderSettings
-        {
-            // we're free to put whatever we want here, public fields will be exposed in the inspector
+namespace com.zibra.liquid {
+    /// <summary>
+    /// URP renderer feature that draws every active <see cref="ZibraLiquid"/>.
+    /// Add it to the Universal Renderer asset used by the project.
+    /// </summary>
+    public class LiquidURPRenderComponent : ScriptableRendererFeature {
+        [Serializable]
+        public class LiquidURPRenderSettings {
             public bool IsEnabled = true;
         }
+
         // Must be called exactly "settings" so Unity shows this as render feature settings in editor
-        public LiquidURPRenderSettings settings = new LiquidURPRenderSettings();
+        public LiquidURPRenderSettings settings = new();
 
-        public class LiquidURPRenderPass :ScriptableRenderPass
-        {
-            private int depth;
-            RenderTargetIdentifier cameraColorTexture;
-            RenderTargetIdentifier cameraDepthTexture;
+        public class LiquidURPRenderPass : ScriptableRenderPass {
+            private const string PassName = "ZibraLiquid.Render";
 
-            public void Setup(ScriptableRenderer renderer, ref RenderingData renderingData)
-            {
-                Camera camera = renderingData.cameraData.camera;
-                depth = Shader.PropertyToID("_CameraDepthTexture");
-                CommandBuffer cmd = CommandBufferPool.Get("ZibraLiquid.Render");
-                cmd.GetTemporaryRT(depth, camera.pixelWidth, camera.pixelHeight, 32, FilterMode.Point, RenderTextureFormat.RFloat);
-                cameraColorTexture = renderer.cameraColorTarget;
+            private static readonly int CameraDepthTexture = Shader.PropertyToID("_CameraDepthTexture");
+
+            private class PassData {
+                public Camera Camera;
+                public TextureHandle Color;
+                public TextureHandle Depth;
+                public TextureHandle CameraDepthTexture;
             }
 
-            public override void Execute(ScriptableRenderContext context, ref RenderingData renderingData)
-            {
-                Camera camera = renderingData.cameraData.camera;
-                camera.depthTextureMode = DepthTextureMode.Depth;
-                CommandBuffer cmd = CommandBufferPool.Get("ZibraLiquid.Render");
+            public LiquidURPRenderPass() {
+                renderPassEvent = RenderPassEvent.AfterRenderingTransparents;
+                // The liquid refracts a copy of the camera color, so the camera cannot render straight to the back buffer
+                requiresIntermediateTexture = true;
+                ConfigureInput(ScriptableRenderPassInput.Depth);
+            }
 
-                foreach (var liquid in ZibraLiquid.AllFluids)
-                {
-                    if (liquid != null && liquid.initialized)
-                    {
-                        liquid.SetMaterialParams();
-                        liquid.UpdateNativeTextures(camera);
-                        liquid.UpdateNativeRenderParams(camera);
+            public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData) {
+                UniversalResourceData resourceData = frameData.Get<UniversalResourceData>();
+                UniversalCameraData cameraData = frameData.Get<UniversalCameraData>();
 
-                        liquid.UpdateCamera(camera);
-                        //set initial parameters in the native plugin
-                        ZibraLiquidBridge.SetCameraParameters(liquid.CurrentInstanceID, liquid.camNativeParams[camera]);
-                        cmd.IssuePluginEventAndData(ZibraLiquidBridge.GetCameraUpdateFunction(), ZibraLiquidBridge.EventAndInstanceID(0, liquid.CurrentInstanceID), liquid.camNativeParams[camera]);
-                        Blit(cmd, cameraColorTexture, liquid.background);
-                        //blit depth to temp RT
-                        liquid.RenderParticelsNative(cmd);
-                        cmd.SetRenderTarget(cameraColorTexture);
-                        //bind temp depth RT
-                        liquid.RenderFluid(cmd);
-                    }
+                if (resourceData.isActiveTargetBackBuffer) {
+                    return;
                 }
 
-                context.ExecuteCommandBuffer(cmd);
-                CommandBufferPool.Release(cmd);
-                context.Submit();
+                // The native plugin issues its own draw calls, which needs an unrestricted command buffer
+                using IUnsafeRenderGraphBuilder builder = renderGraph.AddUnsafePass(PassName, out PassData passData);
+
+                passData.Camera = cameraData.camera;
+                passData.Color = resourceData.activeColorTexture;
+                passData.Depth = resourceData.activeDepthTexture;
+                passData.CameraDepthTexture = resourceData.cameraDepthTexture;
+
+                builder.UseTexture(passData.Color, AccessFlags.ReadWrite);
+                builder.UseTexture(passData.Depth, AccessFlags.ReadWrite);
+                if (passData.CameraDepthTexture.IsValid()) {
+                    builder.UseTexture(passData.CameraDepthTexture, AccessFlags.Read);
+                }
+
+                builder.AllowPassCulling(false);
+                builder.AllowGlobalStateModification(true);
+                builder.SetRenderFunc(static (PassData data, UnsafeGraphContext context) => ExecutePass(data, context));
             }
 
-            public override void FrameCleanup(CommandBuffer cmd)
-            {
-                cmd.ReleaseTemporaryRT(depth);
+            private static void ExecutePass(PassData data, UnsafeGraphContext context) {
+                CommandBuffer cmd = CommandBufferHelpers.GetNativeCommandBuffer(context.cmd);
+                Camera camera = data.Camera;
+
+                foreach (ZibraLiquid liquid in ZibraLiquid.AllFluids) {
+                    if ((liquid == null) || !liquid.initialized) {
+                        continue;
+                    }
+
+                    liquid.SetMaterialParams();
+                    liquid.UpdateNativeTextures(camera);
+                    liquid.UpdateNativeRenderParams(camera);
+                    liquid.UpdateCamera(camera);
+
+                    // Set initial parameters in the native plugin
+                    ZibraLiquidBridge.SetCameraParameters(liquid.CurrentInstanceID, liquid.camNativeParams[camera]);
+                    cmd.IssuePluginEventAndData(
+                        ZibraLiquidBridge.GetCameraUpdateFunction(),
+                        ZibraLiquidBridge.EventAndInstanceID(0, liquid.CurrentInstanceID),
+                        liquid.camNativeParams[camera]);
+
+                    // Copy the screen for refraction
+                    cmd.Blit(data.Color, liquid.background);
+                    liquid.RenderParticelsNative(cmd);
+
+                    cmd.SetRenderTarget(data.Color, data.Depth);
+                    if (data.CameraDepthTexture.IsValid()) {
+                        cmd.SetGlobalTexture(CameraDepthTexture, data.CameraDepthTexture);
+                    }
+
+                    liquid.RenderFluid(cmd);
+                }
             }
         }
 
-        public LiquidURPRenderPass fluidPass;
+        [NonSerialized] public LiquidURPRenderPass fluidPass;
 
-        public override void Create()
-        {
-            fluidPass = new LiquidURPRenderPass
-            {
-                renderPassEvent = RenderPassEvent.AfterRenderingTransparents
-            };
+        public override void Create() {
+            fluidPass = new LiquidURPRenderPass();
         }
 
-        public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
-        {
-            if (!settings.IsEnabled)
-            {
+        public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData) {
+            if (!settings.IsEnabled || (renderingData.cameraData.cameraType != CameraType.Game)) {
                 return;
             }
 
-            if (renderingData.cameraData.cameraType != CameraType.Game)
-            {
+            if (ZibraLiquid.AllFluids.Count == 0) {
                 return;
             }
 
-            Camera camera = renderingData.cameraData.camera;
-            camera.depthTextureMode = DepthTextureMode.Depth;
-
-            fluidPass.Setup(renderer, ref renderingData);
             renderer.EnqueuePass(fluidPass);
         }
-}
+    }
 }
 
-#endif //UNITY_PIPELINE_HDRP
+#endif // UNITY_PIPELINE_URP
