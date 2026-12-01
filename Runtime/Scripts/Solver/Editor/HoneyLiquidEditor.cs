@@ -37,6 +37,42 @@ namespace honeyliquid.Editor.Solver
             Selection.activeObject = go;
         }
 
+        [MenuItem("GameObject/Honey Liquid/Shape SDF Collider", false, 10)]
+        private static void CreateShapeSDFCollider(MenuCommand menuCommand) {
+            CreateWithComponent<ShapeSDFCollider>("ShapeSDFCollider", menuCommand);
+        }
+
+        [MenuItem("GameObject/Honey Liquid/Capsule Rig Collider", false, 10)]
+        private static void CreateCapsuleRigCollider(MenuCommand menuCommand) {
+            CreateWithComponent<CapsuleRigCollider>("CapsuleRigCollider", menuCommand);
+        }
+
+        [MenuItem("GameObject/Honey Liquid/Honey Liquid Emitter", false, 10)]
+        private static void CreateHoneyLiquidEmitter(MenuCommand menuCommand) {
+            CreateWithComponent<HoneyLiquidEmitter>("HoneyLiquidEmitter", menuCommand);
+        }
+
+        private static void CreateWithComponent<T>(string name, MenuCommand menuCommand) where T : Component {
+            GameObject created = new(name);
+            created.AddComponent<T>();
+            GameObjectUtility.SetParentAndAlign(created, menuCommand.context as GameObject);
+            Undo.RegisterCreatedObjectUndo(created, "Create " + created.name);
+            Selection.activeObject = created;
+        }
+
+        private const int MaxNativeColliders = 5;
+
+        private int CountNativeColliders() {
+            int count = 0;
+            foreach (SDFCollider collider in HoneyLiquid.sdfColliders) {
+                if (collider is AnalyticSDFCollider) {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
         private enum EditMode
         {
             None,
@@ -205,6 +241,33 @@ namespace honeyliquid.Editor.Solver
 
             serializedObject.Update();
 
+            if (!GraphicsApiGuard.IsProjectSetUp || !GraphicsApiGuard.IsEditorRunningOnDirect3D11) {
+                EditorGUILayout.HelpBox(
+                    GraphicsApiGuard.IsProjectSetUp
+                        ? $"The Editor is running on {SystemInfo.graphicsDeviceType}. Restart it to pick up Direct3D 11, or the liquid will not simulate."
+                        : "Honey Liquid only runs on Direct3D 11, which is not this project's first graphics API for Windows. The liquid will not simulate.",
+                    MessageType.Error);
+
+                if (GUILayout.Button(GraphicsApiGuard.IsProjectSetUp ? "Restart Editor" : "Switch to Direct3D 11")) {
+                    GraphicsApiGuard.FixAndOfferRestart();
+                    GUIUtility.ExitGUI();
+                }
+
+                GUILayout.Space(10);
+            }
+
+            if (UrpRendererSetup.IsFeatureMissing) {
+                EditorGUILayout.HelpBox(
+                    "A Universal Renderer used by this project has no Liquid URP Render Component, so the liquid will simulate but not be drawn.",
+                    MessageType.Warning);
+
+                if (GUILayout.Button("Add Render Feature")) {
+                    UrpRendererSetup.AddFeatureToRenderers();
+                }
+
+                GUILayout.Space(10);
+            }
+
             EditorGUILayout.BeginHorizontal();
             GUILayout.Space(20);
 
@@ -324,10 +387,13 @@ namespace honeyliquid.Editor.Solver
 
             EditorGUILayout.PropertyField(sdfColliders, true);
 
-            if (!HoneyLiquidBridge.IsPaidVersion() && HoneyLiquid.sdfColliders.Count > 5)
-            {
-                Debug.LogWarning("Too many SDF colliders for Honey Liquid, some colliders will be disabled. It is limited to 5 SDF colliders.");
-                HoneyLiquid.sdfColliders.RemoveRange(5, HoneyLiquid.sdfColliders.Count - 5);
+            // The limit belongs to the plugin, so only the shapes it evaluates itself count towards it
+            if (!HoneyLiquidBridge.IsPaidVersion() && (CountNativeColliders() > MaxNativeColliders)) {
+                Debug.LogWarning($"Too many Analytic SDF Colliders for Honey Liquid. It is limited to {MaxNativeColliders}, so the extra ones were removed. "
+                    + "Shape SDF Colliders and Capsule Rig Colliders do not count towards the limit.");
+
+                int kept = 0;
+                HoneyLiquid.sdfColliders.RemoveAll(collider => (collider is AnalyticSDFCollider) && (++kept > MaxNativeColliders));
             }
 
             GUIContent btnTxt = new GUIContent("Add Collider");
@@ -363,7 +429,7 @@ namespace honeyliquid.Editor.Solver
                     EditorGUILayout.PropertyField(serializedProperty, true);
                     EditorGUI.EndDisabledGroup();
 
-                    if (!HoneyLiquidBridge.IsPaidVersion() && HoneyLiquid.sdfColliders.Count < 5)
+                    if (HoneyLiquidBridge.IsPaidVersion() || !(sdfCollider is AnalyticSDFCollider) || (CountNativeColliders() < MaxNativeColliders))
                     {
                         if (GUILayout.Button("Add", GUILayout.ExpandWidth(false)))
                         {

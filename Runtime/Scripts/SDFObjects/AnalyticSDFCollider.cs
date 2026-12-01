@@ -46,6 +46,47 @@ namespace honeyliquid.SDFObjects
             NativeDataPtr = Marshal.AllocHGlobal(Marshal.SizeOf(colliderParams));
         }
 
+        /// <summary>
+        /// Thickness of the Bowl's wall as a fraction of its radius. Fixed inside the native plugin.
+        /// </summary>
+        public const float BowlWallThickness = 0.05f;
+
+        /// <summary>
+        /// Outer radius of the Bowl in world units. The native plugin ignores the individual axes and uses the average of the scale,
+        /// so a Bowl with scale 1 is twice as wide as a Unity sphere with scale 1.
+        /// </summary>
+        public float BowlRadius {
+            get {
+                Vector3 scale = transform.lossyScale;
+                return (scale.x + scale.y + scale.z) / 3f;
+            }
+        }
+
+        /// <summary>
+        /// The Bowl's outline in world units, as the solver sees it.
+        /// </summary>
+        public ColliderProfile BowlProfile => ColliderProfile.Bowl(BowlRadius, BowlRadius * (1f - BowlWallThickness));
+
+        private void OnDrawGizmos() {
+            Gizmos.color = ColliderGizmos.Color;
+
+            if (chosenSDFType == SDFType.Bowl) {
+                ColliderGizmos.DrawProfile(Matrix4x4.TRS(transform.position, transform.rotation, Vector3.one), BowlProfile);
+                return;
+            }
+
+            // Sphere and Box are the same size as Unity's own Sphere and Cube primitives
+            Gizmos.matrix = Matrix4x4.TRS(transform.position, transform.rotation, transform.lossyScale);
+            if (chosenSDFType == SDFType.Sphere) {
+                Gizmos.DrawWireSphere(Vector3.zero, 0.5f);
+            }
+            else {
+                Gizmos.DrawWireCube(Vector3.zero, Vector3.one);
+            }
+
+            Gizmos.matrix = Matrix4x4.identity;
+        }
+
         private void ComputeSDF_Base(int InstanceID, CommandBuffer SolverCommandBuffer, ComputeBuffer Coordinates, ComputeBuffer Output,
             ComputeBuffer OutputID, int ID, int Elements, CalculationType type)
         {

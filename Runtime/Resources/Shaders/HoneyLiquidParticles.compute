@@ -1,0 +1,127 @@
+// Writes new particles straight into the buffers the native solver simulates.
+//
+// PositionMass  float4 per particle: xyz is the position in grid cells measured from the container's minimum corner, w is the mass
+// PositionMassCopy  the solver's own copy of PositionMass from the end of its last step. It moves momentum onto the grid from this one,
+//               so a particle written to PositionMass alone would start with no velocity at all.
+// Affine0/1     four uint2 per particle, each holding four 16-bit floats. The first three are the particle's affine matrix
+//               and the fourth is its velocity in cells per unit of simulation time: x and y in the first uint, z in the second.
+//               The solver keeps both buffers identical between steps, so both are written. It does not keep the fourth
+//               16-bit float of any element, so nothing can be stored there.
+
+#pragma kernel Emit
+#pragma kernel Kick
+
+RWStructuredBuffer<float4> PositionMass;
+RWStructuredBuffer<float4> PositionMassCopy;
+RWStructuredBuffer<uint2> Affine0;
+RWStructuredBuffer<uint2> Affine1;
+
+int EmitStart;
+int EmitCount;
+int Seed;
+int Round;
+// When x is above zero, particles go on a grid of this many cells instead of at random
+int4 Lattice;
+
+// A particle lands at Origin + (x * AxisX) + (y * AxisY) + (z * AxisZ) with x and y in -1..1 and z in 0..1, all in grid cells.
+// When Round is set, x and y are kept inside the unit disc.
+float4 Origin;
+float4 AxisX;
+float4 AxisY;
+float4 AxisZ;
+float4 Velocity;
+float4 GridSize;
+float Spread;
+float Mass;
+float TaggedMass;
+
+uint Hash(uint value) {
+    value = (value ^ 61u) ^ (value >> 16);
+    value *= 9u;
+    value ^= value >> 4;
+    value *= 0x27d4eb2du;
+    value ^= value >> 15;
+    return value;
+}
+
+float Random(inout uint state) {
+    state = Hash(state);
+    return (state & 0x00ffffffu) / 16777216.0;
+}
+
+[numthreads(64, 1, 1)]
+void Emit(uint3 id : SV_DispatchThreadID) {
+    if (id.x >= (uint)EmitCount) {
+        return;
+    }
+
+    uint index = (uint)EmitStart + id.x;
+    uint state = Hash(index + ((uint)Seed * 7919u));
+
+    float3 inside;
+    if (Lattice.x > 0) {
+        // A jittered grid packs evenly, so a starting block does not begin with dense clumps that push themselves apart
+        uint3 cell = uint3(id.x % (uint)Lattice.x, (id.x / (uint)Lattice.x) % (uint)Lattice.y, (id.x / (uint)(Lattice.x * Lattice.y)) % (uint)Lattice.z);
+        float3 jitter = (float3(Random(state), Random(state), Random(state)) - 0.5) * 0.6;
+        float3 unit = (float3(cell) + 0.5 + jitter) / float3(Lattice.xyz);
+        inside = float3((unit.xy * 2.0) - 1.0, unit.z);
+    }
+    else if (Round != 0) {
+        float angle = Random(state) * 6.2831853;
+        inside = float3(float2(cos(angle), sin(angle)) * sqrt(Random(state)), Random(state));
+    }
+    else {
+        inside = float3((float2(Random(state), Random(state)) * 2.0) - 1.0, Random(state));
+    }
+
+    float3 position = Origin.xyz + (inside.x * AxisX.xyz) + (inside.y * AxisY.xyz) + (inside.z * AxisZ.xyz);
+    // Parked particles pass a Mass of zero and are meant to sit outside the range liquid is kept to
+    if (Mass > 0.0) {
+        position = clamp(position, 2.0, GridSize.xyz - 3.0);
+    }
+
+    float3 kick = (float3(Random(state), Random(state), Random(state)) * 2.0) - 1.0;
+    float3 velocity = Velocity.xyz + (kick * Spread);
+
+    PositionMass[index] = float4(position, Mass);
+    PositionMassCopy[index] = float4(position, Mass);
+
+    // The velocity written here only survives if the solver already has the particle in its sorted list.
+    // A brand new one is missing from it for one step and comes out of that step at rest, which is what the Kick kernel is for.
+    uint base = index * 4u;
+    uint2 packed = uint2(f32tof16(velocity.x) | (f32tof16(velocity.y) << 16), f32tof16(velocity.z));
+    for (uint i = 0u; i < 3u; i++) {
+        Affine0[base + i] = uint2(0u, 0u);
+        Affine1[base + i] = uint2(0u, 0u);
+    }
+
+    Affine0[base + 3u] = packed;
+    Affine1[base + 3u] = packed;
+}
+
+// Gives a batch of newly written particles its starting velocity, one solver step after they were written.
+//
+// The solver reorders particles every step, so the batch cannot be found by index. Instead Emit marks each of its particles
+// by writing a mass that is a hair above normal, and this kernel looks for that mark, applies the velocity and restores the mass.
+[numthreads(64, 1, 1)]
+void Kick(uint3 id : SV_DispatchThreadID) {
+    if (id.x >= (uint)EmitCount) {
+        return;
+    }
+
+    float4 particle = PositionMass[id.x];
+    if (abs(particle.w - TaggedMass) > (Mass * 0.0001)) {
+        return;
+    }
+
+    uint state = Hash(id.x + ((uint)Seed * 7919u));
+    float3 kick = (float3(Random(state), Random(state), Random(state)) * 2.0) - 1.0;
+    float3 velocity = Velocity.xyz + (kick * Spread);
+
+    PositionMass[id.x] = float4(particle.xyz, Mass);
+    PositionMassCopy[id.x] = float4(particle.xyz, Mass);
+
+    uint2 packed = uint2(f32tof16(velocity.x) | (f32tof16(velocity.y) << 16), f32tof16(velocity.z));
+    Affine0[(id.x * 4u) + 3u] = packed;
+    Affine1[(id.x * 4u) + 3u] = packed;
+}
