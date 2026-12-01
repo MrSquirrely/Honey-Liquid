@@ -2,7 +2,7 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace com.mrsquirrely.honeyliquid.Editor
+namespace honeyliquid.Editor
 {
     [UxmlElement]
     partial class Hyperlink : BindableElement

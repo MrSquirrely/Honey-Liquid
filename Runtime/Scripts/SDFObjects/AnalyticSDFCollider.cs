@@ -2,9 +2,9 @@ using System;
 using UnityEngine;
 using UnityEngine.Rendering;
 using System.Runtime.InteropServices;
-using com.mrsquirrely.honeyliquid.Solver;
+using honeyliquid.Solver;
 
-namespace com.mrsquirrely.honeyliquid.SDFObjects
+namespace honeyliquid.SDFObjects
 {
     /// <summary>
     /// An analytical HoneyLiquid SDF collider

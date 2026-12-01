@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEditor;
 using UnityEditor.Presets;
 
-namespace com.mrsquirrely.honeyliquid.Editor.Utilities
+namespace honeyliquid.Editor.Utilities
 {
     public static class PresetUtility
     {

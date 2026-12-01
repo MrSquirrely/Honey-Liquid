@@ -1,4 +1,4 @@
-namespace com.mrsquirrely.honeyliquid.Plugins
+namespace honeyliquid.Plugins
 {
     /// <summary>
     /// Common config values for packages

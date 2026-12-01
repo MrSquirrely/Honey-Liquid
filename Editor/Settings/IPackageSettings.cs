@@ -1,4 +1,4 @@
-namespace com.mrsquirrely.honeyliquid.Editor {
+namespace honeyliquid.Editor {
 	interface IPackageInfo {
 		string DisplayName { get; }
 		string Description { get; }

@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Serialization;
 
-namespace com.mrsquirrely.honeyliquid.Samples
+namespace honeyliquid.Samples
 {
     public class Manager : MonoBehaviour
     {

@@ -7,9 +7,9 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
 using UnityEngine.Rendering.Universal;
 
-using com.mrsquirrely.honeyliquid.Solver;
+using honeyliquid.Solver;
 
-namespace com.mrsquirrely.honeyliquid {
+namespace honeyliquid {
     /// <summary>
     /// URP renderer feature that draws every active <see cref="HoneyLiquid"/>.
     /// Add it to the Universal Renderer asset used by the project.

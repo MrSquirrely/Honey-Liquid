@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace com.mrsquirrely.honeyliquid.Editor
+namespace honeyliquid.Editor
 {
     [Serializable]
     class SceneViewInfo

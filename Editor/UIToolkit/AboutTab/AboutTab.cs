@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 #if UNITY_2019_4_OR_NEWER
-namespace com.mrsquirrely.honeyliquid.Editor
+namespace honeyliquid.Editor
 {
     class AboutTab : BaseTab
     {

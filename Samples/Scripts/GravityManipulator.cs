@@ -1,7 +1,7 @@
 using UnityEngine;
-using com.mrsquirrely.honeyliquid.Solver;
+using honeyliquid.Solver;
 
-namespace com.mrsquirrely.honeyliquid.Samples
+namespace honeyliquid.Samples
 {
     public class GravityManipulator : MonoBehaviour
     {

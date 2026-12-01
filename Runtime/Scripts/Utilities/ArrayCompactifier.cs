@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-namespace com.mrsquirrely.honeyliquid.Utilities
+namespace honeyliquid.Utilities
 {
     public static class ArrayCompactifier
     {

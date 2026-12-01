@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 #endif
 
-namespace com.mrsquirrely.honeyliquid.Samples {
+namespace honeyliquid.Samples {
     /// <summary>
     /// Keyboard and mouse access for the samples that works with either the legacy Input Manager
     /// or the Input System package, whichever the project has active.

@@ -1,4 +1,4 @@
-namespace com.mrsquirrely.honeyliquid.Editor
+namespace honeyliquid.Editor
 {
 	static class HoneyLiquidPackage
 	{
@@ -11,7 +11,7 @@ namespace com.mrsquirrely.honeyliquid.Editor
 		public const string ZibraAiDiscordUrl = "https://discord.gg/G4FNajB3D9";
 		public const string RepositoryUrl = "https://github.com/MrSquirrely/Honey-Liquid";
 
-		public const string PackageName = "com.mrsquirrely.honey-liquid";
+		public const string PackageName = "honey-liquid";
 		public const string DisplayName = "Honey Liquid";
 		public const string RootMenu = DisplayName + "/";
 

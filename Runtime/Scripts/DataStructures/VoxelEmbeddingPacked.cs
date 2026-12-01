@@ -1,6 +1,6 @@
 using System;
 
-namespace com.mrsquirrely.honeyliquid.DataStructures
+namespace honeyliquid.DataStructures
 {
     [Serializable]
     public struct VoxelEmbeddingPacked

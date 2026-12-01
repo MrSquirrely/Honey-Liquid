@@ -1,7 +1,7 @@
 ﻿#if UNITY_2019_4_OR_NEWER
 using UnityEngine.UIElements;
 
-namespace com.mrsquirrely.honeyliquid.Editor
+namespace honeyliquid.Editor
 {
     /// <summary>
     /// The layout control that created a block with bold settings title and 10px intended content.

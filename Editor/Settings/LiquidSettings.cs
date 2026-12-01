@@ -1,6 +1,6 @@
-using com.mrsquirrely.honeyliquid.Plugins;
+using honeyliquid.Plugins;
 
-namespace com.mrsquirrely.honeyliquid.Editor
+namespace honeyliquid.Editor
 {
     /// <summary>
     /// Scene Management Settings scriptable object.

@@ -5,7 +5,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine.UIElements;
 
-namespace com.mrsquirrely.honeyliquid.Editor
+namespace honeyliquid.Editor
 {
     /// <summary>
     /// The button strip component let's you place buttons group with the labels or images.

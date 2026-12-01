@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace com.mrsquirrely.honeyliquid.Samples
+namespace honeyliquid.Samples
 {
     public class PlayerController : MonoBehaviour
     {

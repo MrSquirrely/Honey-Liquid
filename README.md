@@ -29,14 +29,14 @@ Open the [Package Manager](https://docs.unity3d.com/Manual/upm-ui.html), click *
 https://github.com/MrSquirrely/Honey-Liquid.git
 ```
 
-The package id is `com.mrsquirrely.honey-liquid`.
+The package id is `honey-liquid`.
 
 ### Coming from `com.zibra.liquids-free`
 
-Version 2.0.0 renamed everything, so it installs as a new package rather than an update:
+Version 3.0.0 renamed everything, so it installs as a new package rather than an update:
 
 1. Remove `com.zibra.liquids-free` from your project and add the URL above.
-2. Change `using com.zibra.liquid...` to `using com.mrsquirrely.honeyliquid...`, and `ZibraLiquid` to `HoneyLiquid`.
+2. Change `using com.zibra.liquid...` to `using honeyliquid...`, and `ZibraLiquid` to `HoneyLiquid`.
 3. Point any assembly definition that referenced `ZibraAILiquid` at `HoneyLiquid` instead.
 4. Package settings now live in `Assets/Plugins/HoneyLiquid/Settings`. Move anything you kept in `Assets/Plugins/ZibraAi/Settings` across.
 

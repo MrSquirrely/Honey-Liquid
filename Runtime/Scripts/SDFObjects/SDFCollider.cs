@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Rendering;
-using com.mrsquirrely.honeyliquid.Solver;
+using honeyliquid.Solver;
 using AOT;
 
-namespace com.mrsquirrely.honeyliquid.SDFObjects
+namespace honeyliquid.SDFObjects
 {
     //SDF Collider template
     [ExecuteInEditMode] // Careful! This makes script execute in edit mode. 

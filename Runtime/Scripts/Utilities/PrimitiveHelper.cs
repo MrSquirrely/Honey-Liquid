@@ -2,7 +2,7 @@
  using UnityEngine;
 
 
-namespace com.mrsquirrely.honeyliquid.Utilities
+namespace honeyliquid.Utilities
 {
     public static class PrimitiveHelper
     {

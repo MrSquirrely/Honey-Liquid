@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace com.mrsquirrely.honeyliquid.Plugins
+namespace honeyliquid.Plugins
 {
     /// <summary>
     /// Base class for the plugin settings.

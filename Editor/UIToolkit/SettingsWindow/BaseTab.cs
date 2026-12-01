@@ -1,7 +1,7 @@
 ﻿#if UNITY_2019_4_OR_NEWER
 using UnityEngine.UIElements;
 
-namespace com.mrsquirrely.honeyliquid.Editor
+namespace honeyliquid.Editor
 {
     /// <summary>
     /// Base window tab implementation for <see cref="PackageSettingsWindow{TWindow}" />

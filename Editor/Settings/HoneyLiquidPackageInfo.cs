@@ -1,7 +1,7 @@
 #if !HONEY_LIQUID_PLUGIN
 using UnityEditor.PackageManager;
 
-namespace com.mrsquirrely.honeyliquid.Editor
+namespace honeyliquid.Editor
 {
 	class HoneyLiquidPackageInfo : IPackageInfo
 	{

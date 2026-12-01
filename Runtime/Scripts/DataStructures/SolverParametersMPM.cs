@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace com.mrsquirrely.honeyliquid.DataStructures
+namespace honeyliquid.DataStructures
 {
     [Serializable]
     public class SolverParametersMPM

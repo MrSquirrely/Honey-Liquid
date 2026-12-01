@@ -1,12 +1,12 @@
-using com.mrsquirrely.honeyliquid.Editor.Utilities;
-using com.mrsquirrely.honeyliquid.Solver;
-using com.mrsquirrely.honeyliquid.SDFObjects;
+using honeyliquid.Editor.Utilities;
+using honeyliquid.Solver;
+using honeyliquid.SDFObjects;
 using System;
 using UnityEditor;
 using UnityEditor.IMGUI.Controls;
 using UnityEngine;
 
-namespace com.mrsquirrely.honeyliquid.Editor.Solver
+namespace honeyliquid.Editor.Solver
 {
     [CustomEditor(typeof(HoneyLiquid), true)]
     public class HoneyLiquidEditor : UnityEditor.Editor

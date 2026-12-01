@@ -1,4 +1,4 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xmlns:sa="com.mrsquirrely.honeyliquid.Editor">
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xmlns:sa="honeyliquid.Editor">
     <sa:SettingsBlock label="Optional Settings">
         <uie:ObjectField label="Landing Scene" name="landing-scene" />
     </sa:SettingsBlock>

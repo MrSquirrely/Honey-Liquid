@@ -4,9 +4,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using UnityEngine.Rendering;
-using com.mrsquirrely.honeyliquid.SDFObjects;
-using com.mrsquirrely.honeyliquid.DataStructures;
-using com.mrsquirrely.honeyliquid.Utilities;
+using honeyliquid.SDFObjects;
+using honeyliquid.DataStructures;
+using honeyliquid.Utilities;
 #if UNITY_PIPELINE_HDRP
 using UnityEngine.Rendering.HighDefinition;
 #endif
@@ -20,7 +20,7 @@ using AOT;
 #error Missing plugin version definition
 #endif
 
-namespace com.mrsquirrely.honeyliquid.Solver
+namespace honeyliquid.Solver
 {
     /// <summary>
     /// Main HoneyLiquid solver component

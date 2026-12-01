@@ -4,9 +4,9 @@ using UnityEngine;
 using UnityEngine.Rendering.HighDefinition;
 using UnityEngine.Rendering;
 using UnityEngine.Experimental.Rendering;
-using com.mrsquirrely.honeyliquid.Solver;
+using honeyliquid.Solver;
 
-namespace com.mrsquirrely.honeyliquid
+namespace honeyliquid
 {
     public class FluidHDRPRenderComponent : CustomPassVolume
     {

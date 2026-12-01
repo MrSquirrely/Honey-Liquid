@@ -1,7 +1,7 @@
 #if UNITY_2019_4_OR_NEWER
 using UnityEditor;
 
-namespace com.mrsquirrely.honeyliquid.Editor
+namespace honeyliquid.Editor
 {
     static class LiquidEditorMenu
     {

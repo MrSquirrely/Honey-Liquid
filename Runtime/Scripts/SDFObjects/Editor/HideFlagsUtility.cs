@@ -1,7 +1,7 @@
 ﻿using UnityEditor;
 using UnityEngine;
 
-namespace com.mrsquirrely.honeyliquid.Editor.SDFObjects
+namespace honeyliquid.Editor.SDFObjects
 {
     public static class HideFlagsUtility
     {

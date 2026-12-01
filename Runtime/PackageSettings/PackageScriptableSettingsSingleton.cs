@@ -6,7 +6,7 @@ using UnityEditor;
 
 #endif
 
-namespace com.mrsquirrely.honeyliquid.Plugins
+namespace honeyliquid.Plugins
 {
     /// <summary>
     ///     Package Scriptable Settings singleton pattern implementation.

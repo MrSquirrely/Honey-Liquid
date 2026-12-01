@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace com.mrsquirrely.honeyliquid.Solver
+namespace honeyliquid.Solver
 {
     public static class HoneyLiquidBridge
     {
