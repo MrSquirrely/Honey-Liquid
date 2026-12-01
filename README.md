@@ -1,60 +1,59 @@
-# Liquids
-<!-- Describe your package -->
+# Honey Liquid
 
-[![NPM Package](https://img.shields.io/npm/v/com.zibra.liquids-free)](https://www.npmjs.com/package/com.zibra.liquids-free)
-[![openupm](https://img.shields.io/npm/v/com.zibra.liquids-free?label=openupm&registry_uri=https://package.openupm.com)](https://openupm.com/packages/com.zibra.liquids-free/)
-[![Licence](https://img.shields.io/npm/l/com.zibra.liquids-free)](https://github.com/ZibraAI/com.zibra.liquids-free/blob/master/LICENSE.md)
-[![Issues](https://img.shields.io/github/issues/ZibraAI/com.zibra.liquids-free)](https://github.com/ZibraAI/com.zibra.liquids-free/issues)
+Thick, glossy, real-time liquid for Unity. It pours, it pools, it clings to whatever you drop into it, and it catches the light in a way that is frankly a bit much.
 
-<!-- Add some useful links here -->
+What you use it for is between you and your scene. Water, obviously. Syrup. Paint. Liquid metal. *Honey.* The physics engine does not ask questions and neither do we.
 
-[Our Website](https://zibra.ai) | [Facebook](https://www.facebook.com/zibraAI/) | [YouTube](https://www.youtube.com/channel/UC2AkLxzSIFTB1E2lvNs73xg) | [Discord](https://discord.gg/G4FNajB3D9) | [Linkedin](https://www.linkedin.com/company/zibra-ai) | [Wiki](https://github.com/ZibraAI/com.zibra.liquids-free/wiki)
+[![Licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE.md)
 
-### Install from NPM
-* Navigate to the `Packages` directory of your project.
-* Adjust the [project manifest file](https://docs.unity3d.com/Manual/upm-manifestPrj.html) `manifest.json` in a text editor.
-* Ensure `https://registry.npmjs.org/` is part of `scopedRegistries`.
-  * Ensure `com.zibra` is part of `scopes`.
-  * Add `com.zibra.liquids-free` to the `dependencies`, stating the latest version.
+## What it does
 
-A minimal example ends up looking like this. Please note that the version `X.Y.Z` stated here is to be replaced with [the latest released version](https://www.npmjs.com/package/com.zibra.liquids-free) which is currently [![NPM Package](https://img.shields.io/npm/v/com.zibra.liquids-free)](https://www.npmjs.com/package/com.zibra.liquids-free).
-  ```json
-  {
-    "scopedRegistries": [
-      {
-        "name": "npmjs",
-        "url": "https://registry.npmjs.org/",
-        "scopes": [
-          "com.zibra"
-        ]
-      }
-    ],
-    "dependencies": {
-      "com.zibra.liquids-free": "X.Y.Z",
-      ...
-    }
-  }
-  ```
-* Switch back to the Unity software and wait for it to finish importing the added package.
+* **GPU fluid simulation** with hundreds of thousands of particles, so there is always plenty to go around.
+* **Viscosity control**, from thin and splashy all the way to slow, heavy and reluctant to let go. A `HighViscosityFluid` and a `Syrup` preset are included for people who know what they want.
+* **Opacity and colour**, including a `WhitePaint` preset. It is for painting walls. We checked.
+* **Foam**, for when things get worked up.
+* **Colliders** it will happily coat, fill, drip off and run down: spheres, boxes and bowls.
+* **Refraction and reflections**, because wet things should look wet.
 
-### Install from OpenUPM
-* Install openupm-cli `npm install -g openupm-cli` or `yarn global add openupm-cli`
-* Enter your unity project folder `cd <YOUR_UNITY_PROJECT_FOLDER>`
-* Install package `openupm add com.zibra.liquids-free`
+## Requirements
 
-### Install from a Git URL
-Yoy can also install this package via Git URL. To load a package from a Git URL:
+* Unity 6000.6 or newer (updated for and tested on 6000.6).
+* Windows 64-bit with **Direct3D 11**. The native simulation plugin is a Direct3D 11 binary, so put Direct3D11 first in `Project Settings > Player > Other Settings > Graphics APIs for Windows` (new projects may default to Direct3D 12). The liquid refuses to start on any other graphics API. It has standards.
+* Built-in Render Pipeline, URP 17 or HDRP 17.
 
-* Open [Unity Package Manager](https://docs.unity3d.com/Manual/upm-ui.html) window.
-* Click the add **+** button in the status bar.
-* The options for adding packages appear.
-* Select Add package from git URL from the add menu. A text box and an Add button appear.
-* Enter the `git@github.com:ZibraAI/com.zibra.liquids-free.git` Git URL in the text box and click Add.
-* You may also install a specific package version by using the URL with the specified version.
-  * `https://github.com/ZibraAI/com.zibra.liquids-free#X.Y.X`
-  * Please note that the version `X.Y.Z` stated here is to be replaced with the version you would like to get.
-  * You can find all the available releases [here](https://github.com/ZibraAI/com.zibra.liquids-free/releases).
-  * The latest available release version is [![Last Release](https://img.shields.io/github/v/release/ZibraAI/com.zibra.liquids-free)](https://github.com/ZibraAI/com.zibra.liquids-free/releases/latest)
+## Install
 
-For more information about what protocols Unity supports, see [Git URLs](https://docs.unity3d.com/Manual/upm-git.html).
+Open the [Package Manager](https://docs.unity3d.com/Manual/upm-ui.html), click **+**, choose **Add package from git URL** and slip this in:
 
+```
+https://github.com/MrSquirrely/com.zibra.liquids-free.git#modern-unity
+```
+
+The package id is still `com.zibra.liquids-free`. Only the name on the label changed.
+
+## Getting it flowing
+
+1. `GameObject > Zibra > Zibra Liquid` adds the liquid. Size the container and the emitter in the inspector.
+2. `GameObject > Zibra > Analytic SDF Collider` adds something for it to land on. Add the collider to the liquid's collider list.
+3. Pick a preset, or tune thickness, stickiness and shine by hand until it behaves the way you had in mind.
+4. Press Play and watch it go everywhere.
+
+### Render pipeline setup
+
+* **Built-in**: nothing to do. It just works, no warm-up needed.
+* **URP**: select your Universal Renderer asset and add the `Liquid URP Render Component` renderer feature. The pass uses the Render Graph API and enables the camera depth texture and intermediate colour texture on its own.
+* **HDRP**: a custom pass volume is added to the liquid object automatically. This path compiles against HDRP 17 but has not been run, so go gently the first time.
+
+The sample scene uses Built-in Render Pipeline materials, so its scenery shows up pink under URP or HDRP until you convert those materials. The liquid itself is unaffected, and arguably the pink suits it.
+
+## Good to know
+
+* It is a simulation, so it makes a mess. Containers exist for a reason.
+* More particles means more liquid and a harder-working GPU. Pace yourself.
+* One free-version limitation carried over from upstream: the liquid pushes on nothing. Objects shape it, but it will not move them. Any chemistry is strictly one-way.
+
+## Credits
+
+Honey Liquid is a fork of [Zibra Liquids Free](https://github.com/ZibraAI/com.zibra.liquids-free) by [Zibra AI](https://zibra.ai), updated for modern Unity. The simulation core is their native plugin and all the clever parts are theirs. The name, and whatever you end up doing with it, are not their fault.
+
+Released under the [MIT licence](LICENSE.md).

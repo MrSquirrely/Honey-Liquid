@@ -1,11 +1,11 @@
 {
     "name": "ZibraAILiquid.Samples",
     "references": [
-        "ZibraAILiquid"
+        "ZibraAILiquid",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [
         "Editor",
-        "WindowsStandalone32",
         "WindowsStandalone64"
     ],
     "excludePlatforms": [],
@@ -14,6 +14,12 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "1.0.0",
+            "define": "ZIBRA_INPUT_SYSTEM"
+        }
+    ],
     "noEngineReferences": false
 }

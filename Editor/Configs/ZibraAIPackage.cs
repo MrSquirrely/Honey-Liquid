@@ -11,7 +11,7 @@ namespace com.zibra.liquid.Editor
 		public const string ZibraAiDiscordUrl = "https://discord.gg/G4FNajB3D9";
 
 		public const string PackageName = "com.zibra.liquids-free";
-		public const string DisplayName = "Zibra AI - Liquids";
+		public const string DisplayName = "Honey Liquid";
 		public const string RootMenu = "Zibra AI/" + DisplayName + "/";
 
 #if ZIBRA_PLUGIN

@@ -1,5 +1,4 @@
 ﻿#if UNITY_2019_4_OR_NEWER
-using JetBrains.Annotations;
 using UnityEngine.UIElements;
 
 namespace com.zibra.liquid.Editor
@@ -7,22 +6,9 @@ namespace com.zibra.liquid.Editor
     /// <summary>
     /// The layout control that created a block with bold settings title and 10px intended content.
     /// </summary>
-    class SettingsBlock : BindableElement
+    [UxmlElement]
+    partial class SettingsBlock : BindableElement
     {
-        [UsedImplicitly]
-        internal new class UxmlFactory : UxmlFactory<SettingsBlock, UxmlTraits> { }
-
-        internal new class UxmlTraits : BindableElement.UxmlTraits
-        {
-            readonly UxmlStringAttributeDescription m_Label = new UxmlStringAttributeDescription { name = "label" };
-
-            public override void Init(VisualElement ve, IUxmlAttributes bag, CreationContext cc)
-            {
-                base.Init(ve, bag, cc);
-                ((SettingsBlock)ve).Label = m_Label.GetValueFromBag(bag, cc);
-            }
-        }
-
         /// <summary>
         /// Control Uss class name.
         /// </summary>
@@ -46,6 +32,7 @@ namespace com.zibra.liquid.Editor
         /// <summary>
         /// Block header label.
         /// </summary>
+        [UxmlAttribute("label")]
         public string Label
         {
             get => m_Label.text;

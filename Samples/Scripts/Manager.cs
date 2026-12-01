@@ -17,7 +17,7 @@ namespace com.zibra.liquid.Samples
 
         protected void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Escape) && pause == false)
+            if (SampleInput.GetKeyDown(KeyCode.Escape) && pause == false)
             {
                 Switch();
             }

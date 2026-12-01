@@ -19,18 +19,18 @@ namespace com.zibra.liquid.Samples
         // Update is called once per frame
         protected void Update()
         {
-            // if (Input.GetKey(KeyCode.W))
+            // if (SampleInput.GetKey(KeyCode.W))
             // {
             //     rPaddle.Rotate(new Vector3(speed,0,0));
             //     lPaddle.Rotate(new Vector3(speed,0,0));
             // }
-            // if (Input.GetKey(KeyCode.S))
+            // if (SampleInput.GetKey(KeyCode.S))
             // {
             //     rPaddle.Rotate(new Vector3(-speed,0,0));
             //     lPaddle.Rotate(new Vector3(-speed,0,0));
             // }
             
-            if (Input.GetKey(KeyCode.D))
+            if (SampleInput.GetKey(KeyCode.D))
             {
                 rPaddle.Rotate(new Vector3(speed, 0, 0));
             }
@@ -39,7 +39,7 @@ namespace com.zibra.liquid.Samples
                 rPaddle.rotation = Quaternion.Lerp(rPaddle.rotation, rDefaultRotation, 0.2f);
             }
 
-            if (Input.GetKey(KeyCode.A))
+            if (SampleInput.GetKey(KeyCode.A))
             {
                 lPaddle.Rotate(new Vector3(speed, 0, 0));
             }

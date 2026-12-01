@@ -25,7 +25,7 @@ namespace com.zibra.liquid.Samples
             
             camPos = mainCamera.transform.position;
             camVel = new Vector3(0f, 0f, 0f);
-            lastMouse = Input.mousePosition;
+            lastMouse = SampleInput.MousePosition;
             camPhi = 22.5f;
             camTheta = 45.0f;
         }
@@ -44,7 +44,7 @@ namespace com.zibra.liquid.Samples
                 return new Vector3(0, 10000, 0);
             }
             
-            var ray = mainCamera.ScreenPointToRay(Input.mousePosition);
+            var ray = mainCamera.ScreenPointToRay(SampleInput.MousePosition);
 
             return Physics.Raycast(ray, out var hit) ? hit.point : new Vector3(0, 10000, 0);
         }
@@ -53,22 +53,22 @@ namespace com.zibra.liquid.Samples
         {
             var pVelocity = new Vector3();
             
-            if (Input.GetKey(KeyCode.W))
+            if (SampleInput.GetKey(KeyCode.W))
             {
                 pVelocity += new Vector3(0, 0, 1);
             }
             
-            if (Input.GetKey(KeyCode.S))
+            if (SampleInput.GetKey(KeyCode.S))
             {
                 pVelocity += new Vector3(0, 0, -1);
             }
             
-            if (Input.GetKey(KeyCode.A))
+            if (SampleInput.GetKey(KeyCode.A))
             {
                 pVelocity += new Vector3(-1, 0, 0);
             }
             
-            if (Input.GetKey(KeyCode.D))
+            if (SampleInput.GetKey(KeyCode.D))
             {
                 pVelocity += new Vector3(1, 0, 0);
             }
@@ -78,13 +78,13 @@ namespace com.zibra.liquid.Samples
 
         private void UpdateCamera()
         {
-            lastMouse = Input.mousePosition - lastMouse;
+            lastMouse = SampleInput.MousePosition - lastMouse;
             lastMouse = new Vector3(-lastMouse.y * camSens, lastMouse.x * camSens, 0.0f);
-            if (Input.GetMouseButton(0))
+            if (SampleInput.GetMouseButton(0))
             {
                 camPhi += lastMouse.x; camTheta += lastMouse.y;
             }
-            lastMouse = Input.mousePosition;
+            lastMouse = SampleInput.MousePosition;
 
             camVel += Quaternion.Euler(camPhi, camTheta, 0) * GetBaseInput() * camSpeed;
             camPos += camVel * Time.smoothDeltaTime;

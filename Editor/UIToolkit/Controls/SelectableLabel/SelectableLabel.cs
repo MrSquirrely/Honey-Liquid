@@ -1,5 +1,4 @@
 #if UNITY_2019_4_OR_NEWER
-using JetBrains.Annotations;
 using UnityEngine.UIElements;
 
 namespace com.zibra.liquid.Editor
@@ -9,15 +8,9 @@ namespace com.zibra.liquid.Editor
     /// The same feature as we use to have with IMGUI
     /// <see href="https://docs.unity3d.com/ScriptReference/EditorGUILayout.SelectableLabel.html"/>
     /// </summary>
-    class SelectableLabel : Label
+    [UxmlElement]
+    partial class SelectableLabel : Label
     {
-        /// <exclude/>
-        [UsedImplicitly]
-        public new class UxmlFactory : UxmlFactory<SelectableLabel, UxmlTraits> { }
-
-        /// <exclude/>
-        public new class UxmlTraits : Label.UxmlTraits { }
-
         /// <summary>
         /// The text associated with the element.
         /// </summary>

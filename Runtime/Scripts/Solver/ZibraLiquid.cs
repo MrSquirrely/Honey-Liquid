@@ -89,7 +89,7 @@ namespace com.zibra.liquid.Solver
         //List of all cameras we have added a command buffer to
         private readonly Dictionary<Camera, CommandBuffer> cameraCBs = new Dictionary<Camera, CommandBuffer>();
         private List<Camera> cameras = new List<Camera>();
-        public Dictionary<Camera, IntPtr> camNativeParams = new Dictionary<Camera, IntPtr>();
+        [NonSerialized] public Dictionary<Camera, IntPtr> camNativeParams = new Dictionary<Camera, IntPtr>();
         public int MaxNumParticles { get; private set; } = 262144;
         public int NumParticles { get; private set; } = 262144;
         public ComputeBuffer PositionMass { get; private set; }
@@ -180,7 +180,7 @@ namespace com.zibra.liquid.Solver
         /// </summary>
         public int simulationInternalFrame;
 
-        public ComputeBuffer ParticleDensity;
+        [NonSerialized] public ComputeBuffer ParticleDensity;
         private int numNodes;
         private SolverParametersMPM parameters;
         private FluidParameters fluidParametersParams;
@@ -366,22 +366,23 @@ namespace com.zibra.liquid.Solver
 
         protected void Awake()
         {
-#if UNITY_EDITOR
+            // Command buffers attached to cameras only run in the Built-in Render Pipeline.
+            // URP draws through LiquidURPRenderComponent and HDRP through FluidHDRPRenderComponent.
+            needDraw = GraphicsSettings.currentRenderPipeline == null;
+
 #if UNITY_PIPELINE_HDRP
-            needDraw = false;
-            hdrpRenderer = gameObject.GetComponent<FluidHDRPRenderComponent>();
-            if (hdrpRenderer == null)
+            if (GraphicsSettings.currentRenderPipeline is HDRenderPipelineAsset)
             {
-                hdrpRenderer = gameObject.AddComponent<FluidHDRPRenderComponent>();
-                hdrpRenderer.fluidPass = hdrpRenderer.AddPassOfType(typeof(FluidHDRPRenderComponent.FluidHDRPRender)) as FluidHDRPRenderComponent.FluidHDRPRender;
-                hdrpRenderer.fluidPass.name = "ZibraLiquidRenderer";
-                hdrpRenderer.injectionPoint = CustomPassInjectionPoint.BeforePostProcess;
-                hdrpRenderer.fluidPass.liquid = this;
+                hdrpRenderer = gameObject.GetComponent<FluidHDRPRenderComponent>();
+                if (hdrpRenderer == null)
+                {
+                    hdrpRenderer = gameObject.AddComponent<FluidHDRPRenderComponent>();
+                    hdrpRenderer.fluidPass = hdrpRenderer.AddPassOfType(typeof(FluidHDRPRenderComponent.FluidHDRPRender)) as FluidHDRPRenderComponent.FluidHDRPRender;
+                    hdrpRenderer.fluidPass.name = "ZibraLiquidRenderer";
+                    hdrpRenderer.injectionPoint = CustomPassInjectionPoint.BeforePostProcess;
+                    hdrpRenderer.fluidPass.liquid = this;
+                }
             }
-#endif
-#if UNITY_PIPELINE_URP
-            needDraw = false;
-#endif
 #endif
         }
 
@@ -405,6 +406,14 @@ namespace com.zibra.liquid.Solver
                 return;
             }
 #endif
+
+            // Handing another graphics API's resources to the native plugin crashes it
+            if (SystemInfo.graphicsDeviceType != GraphicsDeviceType.Direct3D11)
+            {
+                Debug.LogError($"Zibra Liquid only supports Direct3D 11, but the active graphics API is {SystemInfo.graphicsDeviceType}. "
+                    + "Put Direct3D11 first in Project Settings > Player > Graphics APIs for Windows.");
+                return;
+            }
 
             Init();
 
@@ -572,7 +581,7 @@ namespace com.zibra.liquid.Solver
                 InitializeParticles(maxParticleNumber, newpos, fluidInitialVelocity, emitterSize / cellSize, cellSize,
                     solverParameters.ParticlesPerCell * emitterDensity);
                 InitializeSolver(Camera.main, solverParameters, cellSize);
-                ZibraLiquidBridge.SetCollidersCount(CurrentInstanceID, FindObjectsOfType<SDFCollider>().Length);
+                ZibraLiquidBridge.SetCollidersCount(CurrentInstanceID, FindObjectsByType<SDFCollider>().Length);
 
                 Activated = true;
             }
@@ -717,8 +726,6 @@ namespace com.zibra.liquid.Solver
                 cmdBuffer.DisableShaderKeyword("CUSTOM_REFLECTION_PROBE");
             
             cmdBuffer.DrawMesh(quad, transform.localToWorldMatrix, fluidMaterial, 0, 0);
-
-            Graphics.ExecuteCommandBuffer(cmdBuffer);
         }
 
         /// <summary>
@@ -737,7 +744,7 @@ namespace com.zibra.liquid.Solver
             //Already added the command buffer to this camera
             if (!cameraCBs.ContainsKey(cam) || isDirty)
             {
-                CameraEvent cameraEvent = (cam.actualRenderingPath == RenderingPath.Forward) ? CameraEvent.BeforeForwardAlpha : CameraEvent.AfterLighting;
+                CameraEvent cameraEvent = GetCameraEvent(cam);
 
                 if (isDirty && cameraCBs.ContainsKey(cam))
                     cam.RemoveCommandBuffer(cameraEvent, cameraCBs[cam]);
@@ -1001,11 +1008,16 @@ namespace com.zibra.liquid.Solver
         /// </summary>
         public void DisableFoCamera(Camera cam)
         {
-            CameraEvent cameraEvent = cam.actualRenderingPath == RenderingPath.Forward
-                ? CameraEvent.AfterSkybox
-                : CameraEvent.AfterLighting;
-            cam.RemoveCommandBuffer(cameraEvent, renderCommandBuffer);
-            cameraCBs.Remove(cam);
+            if (cameraCBs.TryGetValue(cam, out CommandBuffer commandBuffer))
+            {
+                cam.RemoveCommandBuffer(GetCameraEvent(cam), commandBuffer);
+                cameraCBs.Remove(cam);
+            }
+        }
+
+        private static CameraEvent GetCameraEvent(Camera cam)
+        {
+            return (cam.actualRenderingPath == RenderingPath.Forward) ? CameraEvent.BeforeForwardAlpha : CameraEvent.AfterLighting;
         }
 
         //dispose the objects
@@ -1048,27 +1060,26 @@ namespace com.zibra.liquid.Solver
             forceTorque?.Release();
             gridNodePositions?.Release();
 
-            cameraCBs.Clear();
-
-            foreach (var cam in cameraCBs)
+            foreach (KeyValuePair<Camera, CommandBuffer> cam in cameraCBs)
             {
                 if (cam.Key != null)
                 {
-                    CameraEvent cameraEvent = cam.Key.actualRenderingPath == RenderingPath.Forward
-                    ? CameraEvent.AfterSkybox
-                    : CameraEvent.AfterLighting;
-                    if (cam.Key)
-                    {
-                        cam.Key.RemoveCommandBuffer(cameraEvent, cam.Value);
-                    }
+                    cam.Key.RemoveCommandBuffer(GetCameraEvent(cam.Key), cam.Value);
                 }
             }
 
+            cameraCBs.Clear();
+
             //free allocated memory
-            foreach (var data in camNativeParams)
+            foreach (KeyValuePair<Camera, IntPtr> data in camNativeParams)
             {
                 Marshal.FreeHGlobal(data.Value);
             }
+
+            // The pointers above are dangling now, so they must not survive into the next OnEnable
+            camNativeParams.Clear();
+            cameras.Clear();
+            Camera.onPreRender -= UpdateCamera;
 
             solverCommandBuffer = null;
 

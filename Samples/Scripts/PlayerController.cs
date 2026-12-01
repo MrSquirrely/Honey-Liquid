@@ -28,10 +28,10 @@ namespace com.zibra.liquid.Samples
         
         protected void Update()
         {
-            var vertical = Input.GetAxis("Vertical");
-            var horizontal = Input.GetAxis("Horizontal");
+            var vertical = SampleInput.GetAxis("Vertical");
+            var horizontal = SampleInput.GetAxis("Horizontal");
 
-            if (Input.GetKeyDown(KeyCode.Space) && !animator.GetBool(Dance))
+            if (SampleInput.GetKeyDown(KeyCode.Space) && !animator.GetBool(Dance))
             {
                 animator.SetBool(Jumped, true);
                 return;
@@ -42,7 +42,7 @@ namespace com.zibra.liquid.Samples
                 return;
             }
             
-            if (Input.GetKey(KeyCode.E))
+            if (SampleInput.GetKey(KeyCode.E))
             {
                 animator.SetBool(IsWalking, false);
                 animator.SetBool(Dance, true);
